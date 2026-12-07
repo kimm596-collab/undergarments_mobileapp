@@ -1,0 +1,3987 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="manifest" href="manifest.json">
+
+<title>Photo Archives — UNDERGARMENTS</title>
+
+<style>
+
+:root {
+    --pink: #e44692;
+    --white: #fff7fb;
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    --motion: cubic-bezier(.22,1,.36,1);
+    --tab-step: 104px;
+    --tab-height: 310px;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: var(--white);
+    font-family: var(--font);
+    overscroll-behavior: none;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button, a, input {
+    font-family: inherit;
+}
+
+button, a {
+    border: none;
+    background: none;
+    color: inherit;
+    text-decoration: none;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 1px solid var(--pink);
+    outline-offset: 4px;
+}
+
+button:disabled {
+    cursor: default;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* ========================================
+   PHONE FRAME
+======================================== */
+
+.phone {
+    position: relative;
+    width: min(100vw, 430px);
+    height: min(100dvh, 932px);
+    background: #000;
+    overflow: hidden;
+    isolation: isolate;
+}
+
+.dynamic-island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 114px;
+    height: 32px;
+    background: #080808;
+    border-radius: 30px;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+.home-indicator {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 132px;
+    height: 5px;
+    background: rgba(255,255,255,.92);
+    border-radius: 20px;
+    pointer-events: none;
+    z-index: 2000;
+}
+
+/* SCREEN TRANSITIONS */
+
+.screen {
+    position: absolute;
+    inset: 0;
+    background: #000;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity .55s ease,
+        transform .65s var(--motion),
+        visibility .55s ease;
+}
+
+.screen.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: scale(1);
+}
+
+.screen.leaving {
+    opacity: 0;
+    transform: scale(.985);
+    pointer-events: none;
+}
+
+/* BACK BUTTON */
+
+.back-button {
+    position: absolute;
+    top: 57px;
+    left: 19px;
+
+    display: flex;
+    align-items: center;
+    gap: 5px;
+
+    color: var(--pink);
+    font-size: 13px;
+    font-weight: 500;
+
+    z-index: 300;
+}
+
+.back-button svg {
+    width: 10px;
+    height: 16px;
+}
+
+/* ========================================
+   PHOTO SUBMISSION
+======================================== */
+
+.submission-screen {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.submission-content {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 25px 26px;
+
+    transform: translateY(.5px);
+}
+
+.submission-title {
+    color: var(--pink);
+    font-size: 27px;
+    font-weight: 600;
+    letter-spacing: -.05em;
+    text-align: center;
+    white-space: nowrap;
+
+    margin-bottom: 61px;
+}
+
+/* RECTANGULAR VINTAGE SAFARI WINDOW */
+
+.upload-window {
+    position: relative;
+    width: 100%;
+    max-width: 280px;
+    height: 330px;
+
+    flex-shrink: 0;
+
+    overflow: hidden;
+
+    border: 1px solid #ae4279;
+    border-radius: 9px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #522139 0%,
+            #371525 48%,
+            #24101d 100%
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.22),
+        inset 0 -2px 6px rgba(0,0,0,.25),
+        0 7px 30px rgba(0,0,0,.35);
+
+    transform: none;
+}
+
+.upload-topbar {
+    position: relative;
+    width: 100%;
+    height: 31px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #e69abc 0%,
+            #d7669c 47%,
+            #bd437d 50%,
+            #963063 100%
+        );
+
+    border-bottom: 1px solid #702145;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.35);
+
+    z-index: 5;
+}
+
+.upload-cross {
+    position: absolute;
+    top: 5px;
+    left: 10px;
+
+    font-size: 18px;
+    font-weight: 400;
+    color: #361325;
+}
+
+.upload-inner {
+    position: absolute;
+    top: 31px;
+    bottom: 0;
+    left: 0;
+    right: 0;
+
+    overflow: hidden;
+}
+
+.upload-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+
+    background:
+        linear-gradient(
+            145deg,
+            rgba(255,255,255,.08),
+            transparent 45%
+        ),
+        repeating-linear-gradient(
+            0deg,
+            rgba(0,0,0,.035) 0px,
+            rgba(0,0,0,.035) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+
+    pointer-events: none;
+    z-index: 3;
+}
+
+/* CHOOSE PHOTO */
+
+.choose-photo {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 17px;
+    color: #edafce;
+    z-index: 4;
+}
+
+.choose-photo svg {
+    width: 56px;
+    height: 48px;
+    opacity: .9;
+
+    transition:
+        transform .35s var(--motion);
+}
+
+.choose-photo:hover svg {
+    transform: translateY(-3px);
+}
+
+.choose-photo span {
+    font-size: 16px;
+    font-weight: 400;
+    letter-spacing: -.025em;
+}
+
+/* FULL BLEED SELECTED PHOTO */
+
+.selected-photo {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+    min-width: 100%;
+    min-height: 100%;
+
+    object-fit: cover;
+    object-position: 50% 50%;
+
+    background: transparent;
+    border: none;
+    transform: none;
+}
+
+.change-photo {
+    position: absolute;
+    bottom: 10px;
+    left: 50%;
+
+    transform: translateX(-50%);
+
+    padding: 7px 14px;
+
+    background: rgba(0,0,0,.72);
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 20px;
+
+    color: #fff;
+    font-size: 11px;
+    white-space: nowrap;
+
+    z-index: 6;
+}
+
+/* SEND TO ARCHIVE — 80PX LOWER */
+
+.send-to-archive {
+    position: relative;
+    top: 80px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+    margin-top: 34px;
+
+    color: var(--pink);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: -.025em;
+
+    transition:
+        opacity .3s ease,
+        transform .35s var(--motion);
+}
+
+.send-to-archive svg {
+    width: 20px;
+    height: 15px;
+}
+
+.send-to-archive:disabled {
+    opacity: .3;
+}
+
+.send-to-archive:hover:not(:disabled) {
+    transform: translateX(4px);
+}
+
+.upload-error {
+    position: relative;
+    top: 80px;
+    margin-top: 14px;
+    color: var(--pink);
+    font-size: 12px;
+    text-align: center;
+    line-height: 1.4;
+}
+
+/* ========================================
+   SIMULATED CAMERA ROLL
+======================================== */
+
+.camera-roll {
+    position: absolute;
+    inset: 0;
+
+    background: #000;
+    z-index: 1000;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transform: translateY(100%);
+
+    transition:
+        transform .55s var(--motion),
+        opacity .35s ease,
+        visibility .55s ease;
+}
+
+.camera-roll.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+
+    transform: translateY(0);
+}
+
+.library-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    padding: 57px 15px 16px;
+
+    z-index: 20;
+
+    background: rgba(25,19,25,.7);
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+
+    border-bottom: 1px solid rgba(255,255,255,.08);
+}
+
+.library-header-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.library-title {
+    font-size: 33px;
+    font-weight: 700;
+    letter-spacing: -.045em;
+    color: #fff;
+}
+
+.library-cancel {
+    padding: 9px 15px;
+
+    color: #fff;
+    font-size: 13px;
+
+    background: rgba(255,255,255,.11);
+
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 30px;
+
+    backdrop-filter: blur(15px);
+}
+
+.library-count {
+    margin-top: 4px;
+    color: rgba(255,255,255,.9);
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.library-scroll {
+    position: absolute;
+    inset: 0;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+}
+
+.library-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.library-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(5,minmax(0,1fr));
+
+    gap: 2px;
+
+    padding-top: 145px;
+    padding-bottom: 110px;
+}
+
+.library-photo {
+    position: relative;
+    display: block;
+
+    width: 100%;
+    aspect-ratio: 1;
+
+    overflow: hidden;
+
+    border-radius: 2px;
+    background: #191919;
+}
+
+.library-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    transition:
+        opacity .2s ease,
+        transform .25s var(--motion);
+}
+
+.library-photo:active img {
+    transform: scale(.95);
+    opacity: .7;
+}
+
+.library-footer {
+    position: absolute;
+
+    left: 0;
+    bottom: 0;
+
+    width: 100%;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 12px;
+
+    padding: 13px 14px 34px;
+
+    background:
+        linear-gradient(
+            180deg,
+            transparent,
+            rgba(0,0,0,.92) 60%
+        );
+
+    z-index: 30;
+}
+
+.library-pill {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 8px;
+
+    padding: 13px 20px;
+
+    background: rgba(55,55,55,.75);
+
+    border: 1px solid rgba(255,255,255,.17);
+    border-radius: 35px;
+
+    color: #fff;
+    font-size: 13px;
+
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+.library-pill svg {
+    width: 19px;
+    height: 19px;
+}
+
+.library-pill:active {
+    background: rgba(95,95,95,.75);
+}
+
+/* ========================================
+   FULL SCREEN PHOTO ARCHIVES
+======================================== */
+
+.archive-scroll {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+
+    scrollbar-width: none;
+    overscroll-behavior: none;
+    overflow-anchor: none;
+
+    touch-action: pan-y;
+    cursor: grab;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+.archive-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.archive-scroll.dragging {
+    cursor: grabbing;
+}
+
+.archive-scroll.locked {
+    overflow: hidden;
+    touch-action: none;
+}
+
+.tab-stack {
+    position: relative;
+    width: 100%;
+    padding: 0 12px;
+    isolation: isolate;
+}
+
+/* FLOATING HEADER */
+
+.archive-header {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 157px;
+
+    z-index: 500;
+
+    pointer-events: none;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(0,0,0,.86) 0%,
+            rgba(0,0,0,.6) 35%,
+            rgba(0,0,0,.3) 65%,
+            transparent 100%
+        );
+}
+
+.archive-header .back-button {
+    pointer-events: auto;
+    text-shadow: 0 1px 6px rgba(0,0,0,.9);
+}
+
+.archive-heading {
+    position: absolute;
+
+    top: 83px;
+    left: 0;
+
+    width: 100%;
+    text-align: center;
+}
+
+.archive-title {
+    color: var(--pink);
+    font-size: 39px;
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -.055em;
+
+    text-shadow:
+        0 2px 8px rgba(0,0,0,.65);
+}
+
+/* ========================================
+   ORIGINAL VINTAGE SAFARI TABS
+======================================== */
+
+.photo-tab {
+    position: relative;
+
+    width: 100%;
+    height: var(--tab-step);
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    cursor: pointer;
+}
+
+.tab-motion {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: var(--tab-height);
+
+    transform: translateY(0);
+
+    transition:
+        transform .5s var(--motion);
+
+    pointer-events: none;
+}
+
+.tab-surface {
+    position: relative;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+    background: #171717;
+
+    clip-path:
+        polygon(
+            0 0,
+            100% 0,
+            88% 100%,
+            12% 100%
+        );
+
+    isolation: isolate;
+}
+
+.tab-photo {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: cover;
+
+    pointer-events: none;
+    -webkit-user-drag: none;
+}
+
+/* VINTAGE GLASS REFLECTION */
+
+.tab-surface::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: 3;
+
+    background:
+        linear-gradient(
+            180deg,
+            rgba(255,255,255,.19) 0%,
+            rgba(255,255,255,.045) 18%,
+            rgba(0,0,0,.025) 65%,
+            rgba(0,0,0,.17) 100%
+        );
+
+    pointer-events: none;
+}
+
+/* SCANLINES */
+
+.tab-surface::after {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    z-index: 4;
+
+    background:
+        repeating-linear-gradient(
+            0deg,
+            rgba(0,0,0,.04) 0px,
+            rgba(0,0,0,.04) 1px,
+            transparent 1px,
+            transparent 3px
+        );
+
+    box-shadow:
+        inset 0 1px 1px rgba(255,255,255,.65),
+        inset 0 -1px 2px rgba(0,0,0,.2);
+
+    pointer-events: none;
+}
+
+.tab-cross {
+    position: absolute;
+
+    top: 9px;
+    left: 13px;
+
+    color: rgba(15,15,15,.8);
+
+    font-size: 17px;
+    line-height: 1;
+
+    z-index: 5;
+
+    pointer-events: none;
+}
+
+.tab-hit-area {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: var(--tab-step);
+
+    background: transparent;
+    z-index: 8;
+}
+
+@media (hover: hover) {
+
+    .archive-scroll:not(.locked):not(.dragging)
+    .photo-tab:hover .tab-motion {
+        transform: translateY(-18px);
+    }
+
+}
+
+.archive-scroll.dragging .tab-motion {
+    transform: translateY(0);
+}
+
+/* ========================================
+   NEW PHOTOGRAPH PLOP ANIMATION
+======================================== */
+
+.archive-scroll.arrival-in-progress
+.photo-tab:not(.arriving) .tab-motion {
+    transform: translateY(0) !important;
+    transition: none !important;
+}
+
+.photo-tab.arriving .tab-motion {
+    transform: translate3d(0,-180px,0);
+    transition: none;
+}
+
+.photo-tab.arriving.settling .tab-motion {
+    animation: smoothLanding 1.3s both;
+}
+
+@keyframes smoothLanding {
+
+    0% {
+        transform: translate3d(0,-180px,0);
+
+        animation-timing-function:
+            cubic-bezier(.35,.02,.22,1);
+    }
+
+    88% {
+        transform: translate3d(0,1.5px,0);
+
+        animation-timing-function:
+            cubic-bezier(.22,.61,.36,1);
+    }
+
+    100% {
+        transform: translate3d(0,0,0);
+    }
+
+}
+
+.photo-tab.arrival-rest:hover .tab-motion {
+    transform: translateY(0) !important;
+}
+
+/* ========================================
+   CENTERED EXPANDED PHOTOGRAPHS
+
+   ORIGINAL TABS REMAIN VISIBLE
+======================================== */
+
+.photo-overlay {
+    position: absolute;
+    inset: 0;
+
+    background: rgba(0,0,0,.20);
+
+    z-index: 800;
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    transition:
+        opacity .35s ease,
+        visibility .35s ease;
+}
+
+.photo-overlay.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.expanded-photo {
+    position: absolute;
+
+    top: 48px;
+    bottom: 48px;
+    left: 20px;
+    right: 20px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transform: scale(.97);
+
+    transition:
+        transform .65s var(--motion),
+        opacity .5s ease;
+}
+
+.photo-overlay.open .expanded-photo {
+    transform: scale(1);
+    opacity: 1;
+}
+
+/* ORIGINAL RECTANGULAR IMAGE */
+
+.full-image {
+    display: block;
+
+    width: auto;
+    height: auto;
+
+    max-width: 100%;
+    max-height: 100%;
+
+    object-fit: contain;
+
+    transform: none;
+
+    border: 1.5px solid #789de3;
+
+    box-shadow:
+        0 10px 28px rgba(0,0,0,.55);
+
+    pointer-events: auto;
+
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* X ONLY FOR REGULAR PHOTOGRAPHS */
+
+.photo-close {
+    position: absolute;
+
+    z-index: 850;
+
+    width: 30px;
+    height: 30px;
+
+    font-size: 21px;
+    line-height: 1;
+
+    color: #202020;
+
+    text-shadow:
+        0 0 3px rgba(255,255,255,.7);
+
+    pointer-events: auto;
+}
+
+/* ========================================
+   PANORAMA ANIMATION
+
+   NO X
+   NO DOTS
+   NO REPLAY BUTTON
+   NO ADDITIONAL TEXT
+======================================== */
+
+.panorama-view {
+    position: absolute;
+    inset: 0;
+
+    display: none;
+
+    align-items: center;
+    justify-content: center;
+
+    overflow: hidden;
+
+    pointer-events: none;
+}
+
+.panorama-view.active {
+    display: flex;
+}
+
+.panorama-frame {
+    position: absolute;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    object-fit: contain;
+
+    transform: none;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transition:
+        opacity .24s ease;
+}
+
+.panorama-frame.active {
+    opacity: 1;
+}
+
+/* ========================================
+   FINAL COLLAGE STRIP
+
+   PERFECTLY ALIGNED HEIGHTS
+   NO GAPS OR UNEVEN EDGES
+======================================== */
+
+.panorama-strip {
+    position: absolute;
+
+    top: 50%;
+    left: 0;
+
+    width: 100%;
+    height: 90px;
+
+    display: flex;
+    align-items: stretch;
+
+    gap: 0;
+
+    overflow: hidden;
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    transform:
+        translateY(-50%) scale(.98);
+
+    transition:
+        opacity .6s ease,
+        transform .7s var(--motion);
+}
+
+.panorama-strip.visible {
+    opacity: 1;
+
+    transform:
+        translateY(-50%) scale(1);
+
+    pointer-events: auto;
+}
+
+.panorama-strip img {
+    display: block;
+
+    flex: 1 1 0;
+
+    min-width: 0;
+    width: 0;
+    height: 100%;
+
+    object-fit: cover;
+    object-position: 50% 50%;
+
+    border: none;
+    margin: 0;
+    padding: 0;
+
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+/* NO PANORAMA CONTROLS */
+
+.panorama-controls,
+.panorama-controls.visible,
+.panorama-dots,
+.replay-button,
+.replay-button.visible {
+    display: none !important;
+}
+
+/* ========================================
+   DESKTOP PHONE PREVIEW
+======================================== */
+
+@media (min-width: 600px) {
+
+    .phone {
+        width: min(390px, 44dvh);
+        height: min(844px, 96dvh);
+
+        border-radius: 42px;
+
+        box-shadow:
+            0 0 0 1px #454545,
+            0 0 0 7px #111,
+            0 15px 70px rgba(0,0,0,.6);
+    }
+
+}
+
+/* SMALLER PHONES */
+
+@media (max-width: 375px) {
+
+    :root {
+        --tab-step: 94px;
+        --tab-height: 285px;
+    }
+
+    .submission-title {
+        font-size: 24px;
+    }
+
+    .upload-window {
+        max-width: 255px;
+        height: 300px;
+    }
+
+    .archive-title {
+        font-size: 35px;
+    }
+
+}
+
+@media (max-height: 700px) {
+
+    :root {
+        --tab-step: 85px;
+        --tab-height: 260px;
+    }
+
+    .submission-title {
+        font-size: 24px;
+        margin-bottom: 49px;
+    }
+
+    .upload-window {
+        height: 255px;
+    }
+
+    .send-to-archive {
+        margin-top: 23px;
+    }
+
+    .archive-title {
+        font-size: 34px;
+    }
+
+}
+
+/* ========================================
+   INSTALLED MOBILE APP
+======================================== */
+
+html.installed .phone {
+    width: 100vw;
+    height: 100dvh;
+
+    max-width: none;
+    max-height: none;
+
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html.installed .dynamic-island,
+html.installed .home-indicator {
+    display: none;
+}
+
+html.installed .back-button {
+    top:
+        calc(env(safe-area-inset-top) + 17px);
+}
+
+html.installed .archive-heading {
+    top:
+        calc(env(safe-area-inset-top) + 47px);
+}
+
+html.installed .archive-header {
+    height:
+        calc(env(safe-area-inset-top) + 120px);
+}
+
+html.installed .expanded-photo {
+    top:
+        calc(env(safe-area-inset-top) + 16px);
+
+    bottom:
+        calc(env(safe-area-inset-bottom) + 16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<main class="phone" id="phone">
+
+    <!-- PHOTO SUBMISSION -->
+
+    <section class="screen submission-screen active"
+             id="submissionScreen">
+
+        <a class="back-button"
+           href="./page1.html"
+           id="submissionBack">
+
+            <svg viewBox="0 0 16 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2">
+
+                <path d="M12 3 L3 12 L12 21"/>
+
+            </svg>
+
+            Back
+
+        </a>
+
+        <div class="submission-content">
+
+            <h1 class="submission-title">
+                what was left unseen.
+            </h1>
+
+            <div class="upload-window">
+
+                <div class="upload-topbar">
+
+                    <span class="upload-cross">×</span>
+
+                </div>
+
+                <div class="upload-inner">
+
+                    <button class="choose-photo"
+                            id="choosePhoto">
+
+                        <svg viewBox="0 0 64 52"
+                             fill="none"
+                             stroke="currentColor"
+                             stroke-width="1.6"
+                             stroke-linecap="round"
+                             stroke-linejoin="round">
+
+                            <rect x="3"
+                                  y="3"
+                                  width="58"
+                                  height="46"
+                                  rx="5"/>
+
+                            <circle cx="19"
+                                    cy="17"
+                                    r="5"/>
+
+                            <path d="M4 39 L22 25 L34 35 L45 22 L60 36"/>
+
+                        </svg>
+
+                        <span>choose photo</span>
+
+                    </button>
+
+                    <img class="selected-photo"
+                         id="selectedPhoto"
+                         alt="Selected photograph"
+                         hidden>
+
+                    <button class="change-photo"
+                            id="changePhoto"
+                            hidden>
+
+                        change photo
+
+                    </button>
+
+                </div>
+
+            </div>
+
+            <button class="send-to-archive"
+                    id="sendToArchive"
+                    disabled>
+
+                send to archive
+
+                <svg viewBox="0 0 24 18"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.5"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <path d="M2 9 H21"/>
+                    <path d="M15 3 L21 9 L15 15"/>
+
+                </svg>
+
+            </button>
+
+            <p class="upload-error"
+               id="uploadError"
+               role="alert"
+               hidden></p>
+
+        </div>
+
+    </section>
+
+    <!-- NATIVE PHOTO PICKER -->
+
+    <input type="file"
+           id="nativePhotoInput"
+           accept="image/*"
+           hidden>
+
+    <!-- SIMULATED CAMERA ROLL -->
+
+    <section class="camera-roll"
+             id="cameraRoll"
+             aria-label="Photo library"
+             aria-hidden="true"
+             inert>
+
+        <div class="library-scroll">
+
+            <div class="library-grid"
+                 id="libraryGrid"></div>
+
+        </div>
+
+        <header class="library-header">
+
+            <div class="library-header-row">
+
+                <h2 class="library-title">
+                    Library
+                </h2>
+
+                <button class="library-cancel"
+                        id="libraryCancel">
+
+                    Cancel
+
+                </button>
+
+            </div>
+
+            <div class="library-count"
+                 id="libraryCount"></div>
+
+        </header>
+
+        <footer class="library-footer">
+
+            <button class="library-pill"
+                    id="browsePhotos">
+
+                <svg viewBox="0 0 24 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="1.7"
+                     stroke-linecap="round"
+                     stroke-linejoin="round">
+
+                    <rect x="3"
+                          y="3"
+                          width="18"
+                          height="18"
+                          rx="3"/>
+
+                    <circle cx="9"
+                            cy="9"
+                            r="2"/>
+
+                    <path d="M3 17 L9 12 L14 17 L18 13 L21 16"/>
+
+                </svg>
+
+                Browse Photos
+
+            </button>
+
+        </footer>
+
+    </section>
+
+    <!-- ENDLESS PHOTO ARCHIVES -->
+
+    <section class="screen archive-screen"
+             id="archiveScreen"
+             inert>
+
+        <section class="archive-scroll"
+                 id="archiveScroll"
+                 aria-label="Photo archives">
+
+            <div class="tab-stack"
+                 id="tabStack"></div>
+
+        </section>
+
+        <header class="archive-header">
+
+            <a class="back-button"
+               href="./page1.html"
+               id="archiveBack">
+
+                <svg viewBox="0 0 16 24"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2">
+
+                    <path d="M12 3 L3 12 L12 21"/>
+
+                </svg>
+
+                Back
+
+            </a>
+
+            <div class="archive-heading">
+
+                <h1 class="archive-title">
+                    photo archives
+                </h1>
+
+            </div>
+
+        </header>
+
+    </section>
+
+    <!-- CENTERED PHOTO / PANORAMA -->
+
+    <section class="photo-overlay"
+             id="photoOverlay"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Photograph"
+             aria-hidden="true"
+             tabindex="-1"
+             inert>
+
+        <button class="photo-close"
+                id="photoClose"
+                aria-label="Close photograph">
+
+            ×
+
+        </button>
+
+        <div class="expanded-photo">
+
+            <img class="full-image"
+                 id="fullImage"
+                 alt="Archived photograph">
+
+            <div class="panorama-view"
+                 id="panoramaView">
+
+                <img class="panorama-frame"
+                     id="frameA"
+                     alt="Panorama photograph">
+
+                <img class="panorama-frame"
+                     id="frameB"
+                     alt="Panorama photograph">
+
+                <div class="panorama-strip"
+                     id="panoramaStrip"></div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="dynamic-island"></div>
+
+    <div class="home-indicator"></div>
+
+</main>
+
+<script>
+
+/* ========================================
+   INSTALLED APP DETECTION
+======================================== */
+
+const installed =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+
+if (installed) {
+
+    document.documentElement.classList.add(
+        "installed"
+    );
+
+}
+
+const nativeMobile =
+
+    /iPhone|iPad|iPod|Android/i.test(
+        navigator.userAgent
+    ) ||
+
+    (
+        navigator.platform === "MacIntel" &&
+        navigator.maxTouchPoints > 1
+    );
+
+
+/* ========================================
+   MIXED PHOTO COLLECTION
+
+   ONE COMPLETE CYCLE
+   FIVE PANORAMAS
+   NO DUPLICATE STANDALONE FRAMES
+======================================== */
+
+const originalPhotos = [
+
+    { image: "chapter1.jpg", position: "50% 35%" },
+
+    { image: "eh1.jpg", position: "50% 50%" },
+
+    {
+        image: "duo1.jpg",
+        position: "50% 45%",
+
+        panorama: [
+            "duo1.jpg",
+            "duo2.jpg",
+            "duo3.jpg",
+            "duo4.jpg",
+            "duo5.jpg"
+        ]
+    },
+
+    { image: "chapter6.jpg", position: "50% 50%" },
+
+    { image: "maybe1.jpg", position: "50% 35%" },
+
+    {
+        image: "sk11.jpg",
+        position: "50% 55%",
+
+        panorama: [
+            "sk11.jpg",
+            "sk22.jpg",
+            "sk33.jpg",
+            "sk44.jpg"
+        ]
+    },
+
+    { image: "itwas2.jpg", position: "50% 35%" },
+
+    { image: "chapter4.jpg", position: "50% 48%" },
+
+    { image: "cc1.jpg", position: "50% 45%" },
+
+    { image: "eh3.jpg", position: "50% 50%" },
+
+    { image: "chapter7.jpg", position: "50% 35%" },
+
+    { image: "sake1.jpg", position: "50% 35%" },
+
+    { image: "ss3.jpg", position: "50% 35%" },
+
+    {
+        image: "m11.jpg",
+        position: "50% 50%",
+
+        panorama: [
+            "m11.jpg",
+            "m22.jpg",
+            "m33.jpg",
+            "m44.jpg",
+            "m55.jpg"
+        ]
+    },
+
+    { image: "cover.jpg", position: "50% 50%" },
+
+    { image: "chapter2.jpg", position: "50% 50%" },
+
+    { image: "itwas4.jpg", position: "50% 40%" },
+
+    { image: "nim1.jpg", position: "50% 35%" },
+
+    {
+        image: "skaa.jpg",
+        position: "50% 55%",
+
+        panorama: [
+            "skaa.jpg",
+            "skbb.jpg",
+            "skcc.jpg",
+            "skdd.jpg"
+        ]
+    },
+
+    { image: "cc2.jpg", position: "50% 45%" },
+
+    { image: "chapter5.jpg", position: "50% 32%" },
+
+    { image: "maybe2.jpg", position: "50% 50%" },
+
+    { image: "itwas3.jpg", position: "50% 35%" },
+
+    { image: "sake2.jpg", position: "50% 45%" },
+
+    {
+        image: "s1.jpg",
+        position: "50% 45%",
+
+        panorama: [
+            "s1.jpg",
+            "s2.jpg",
+            "s3.jpg",
+            "s4.jpg"
+        ]
+    },
+
+    { image: "ss1.jpg", position: "50% 35%" },
+
+    {
+        image: "IMG_8798 copy.JPEG",
+        position: "50% 35%"
+    },
+
+    { image: "chapter3.jpg", position: "50% 40%" },
+
+    { image: "eh2.jpg", position: "50% 48%" },
+
+    { image: "itwas5.jpg", position: "50% 50%" }
+
+];
+
+
+/* ========================================
+   SIMULATED CAMERA ROLL
+======================================== */
+
+const cameraRollPhotos = [
+
+    "chapter1.jpg",
+    "chapter5.jpg",
+    "cc1.jpg",
+    "chapter2.jpg",
+    "eh1.jpg",
+
+    "maybe1.jpg",
+    "duo1.jpg",
+    "chapter7.jpg",
+    "cover.jpg",
+    "itwas3.jpg",
+
+    "eh2.jpg",
+    "chapter6.jpg",
+    "sake1.jpg",
+    "maybe2.jpg",
+    "ss3.jpg",
+
+    "itwas4.jpg",
+    "chapter3.jpg",
+    "cc2.jpg",
+    "nim1.jpg",
+    "eh3.jpg",
+
+    "chapter4.jpg",
+    "itwas5.jpg",
+    "sake2.jpg",
+    "IMG_8798 copy.JPEG",
+    "itwas2.jpg",
+
+    "ss1.jpg",
+    "m11.jpg",
+    "s1.jpg",
+    "sk11.jpg",
+    "skaa.jpg"
+
+];
+
+
+/* ========================================
+   ELEMENTS AND STATE
+======================================== */
+
+const $ = id => document.getElementById(id);
+
+const submissionScreen = $("submissionScreen");
+const archiveScreen = $("archiveScreen");
+
+const choosePhoto = $("choosePhoto");
+const changePhoto = $("changePhoto");
+const selectedPhoto = $("selectedPhoto");
+const nativePhotoInput = $("nativePhotoInput");
+const sendToArchive = $("sendToArchive");
+const uploadError = $("uploadError");
+
+const cameraRoll = $("cameraRoll");
+const libraryGrid = $("libraryGrid");
+
+const archiveScroll = $("archiveScroll");
+const tabStack = $("tabStack");
+
+const photoOverlay = $("photoOverlay");
+const fullImage = $("fullImage");
+const photoClose = $("photoClose");
+
+const panoramaView = $("panoramaView");
+const frameA = $("frameA");
+const frameB = $("frameB");
+const panoramaStrip = $("panoramaStrip");
+
+const reducedMotion =
+    window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+    ).matches;
+
+const LOOP_COPIES = 5;
+const MIDDLE_COPY = 2;
+
+let photos = [...originalPhotos];
+
+let selectedBlob = null;
+let selectedURL = null;
+let selectedSource = null;
+
+let submitting = false;
+let selecting = false;
+let arriving = false;
+let archiveOpen = false;
+
+let cycleHeight = 0;
+let cycleStart = 0;
+let tabStep = 0;
+let wrapping = false;
+
+let activePhoto = null;
+let activeTab = null;
+let overlayOpen = false;
+let overlayClosing = false;
+let panoramaRun = 0;
+let savedScroll = 0;
+
+let drag = null;
+let suppressClick = false;
+let navigating = false;
+let resizeTimer = null;
+
+
+/* ========================================
+   HELPERS
+======================================== */
+
+function delay(ms) {
+
+    return new Promise(resolve => {
+
+        setTimeout(
+
+            resolve,
+
+            reducedMotion
+                ? Math.min(ms,100)
+                : ms
+
+        );
+
+    });
+
+}
+
+function nextFrame() {
+
+    return new Promise(resolve => {
+
+        requestAnimationFrame(() => {
+
+            requestAnimationFrame(resolve);
+
+        });
+
+    });
+
+}
+
+function sourceURL(source) {
+
+    if (
+
+        source.startsWith("blob:") ||
+
+        source.startsWith("data:")
+
+    ) return source;
+
+    return encodeURI(source);
+
+}
+
+function showError(message) {
+
+    uploadError.textContent = message;
+    uploadError.hidden = false;
+
+}
+
+function clearError() {
+
+    uploadError.hidden = true;
+    uploadError.textContent = "";
+
+}
+
+
+/* ========================================
+   LOCAL PHOTO STORAGE
+======================================== */
+
+const DATABASE_NAME =
+    "undergarments-mobile-photo-archive";
+
+let databasePromise = null;
+
+function openDatabase() {
+
+    if (databasePromise) {
+
+        return databasePromise;
+
+    }
+
+    databasePromise = new Promise((resolve,reject) => {
+
+        const request = indexedDB.open(
+
+            DATABASE_NAME,
+
+            1
+
+        );
+
+        request.onupgradeneeded = () => {
+
+            const db = request.result;
+
+            if (!db.objectStoreNames.contains("photos")) {
+
+                db.createObjectStore(
+
+                    "photos",
+
+                    { keyPath: "id" }
+
+                );
+
+            }
+
+        };
+
+        request.onsuccess = () => {
+
+            resolve(request.result);
+
+        };
+
+        request.onerror = () => {
+
+            reject(request.error);
+
+        };
+
+    }).catch(error => {
+
+        databasePromise = null;
+
+        throw error;
+
+    });
+
+    return databasePromise;
+
+}
+
+async function savePhotograph(record) {
+
+    const db = await openDatabase();
+
+    return new Promise((resolve,reject) => {
+
+        const transaction = db.transaction(
+
+            "photos",
+
+            "readwrite"
+
+        );
+
+        transaction.objectStore("photos").put(record);
+
+        transaction.oncomplete = () => {
+
+            resolve(record);
+
+        };
+
+        transaction.onerror = () => {
+
+            reject(transaction.error);
+
+        };
+
+        transaction.onabort = () => {
+
+            reject(
+
+                transaction.error ||
+
+                new Error("Storage cancelled.")
+
+            );
+
+        };
+
+    });
+
+}
+
+
+/* ========================================
+   BUILD SIMULATED CAMERA ROLL
+======================================== */
+
+function renderCameraRoll() {
+
+    libraryGrid.replaceChildren();
+
+    const uniquePhotos = [
+
+        ...new Set(cameraRollPhotos)
+
+    ];
+
+    $("libraryCount").textContent =
+
+        uniquePhotos.length + " Photos";
+
+    uniquePhotos.forEach(source => {
+
+        const button = document.createElement("button");
+
+        button.className = "library-photo";
+
+        button.setAttribute(
+
+            "aria-label",
+
+            "Choose photograph"
+
+        );
+
+        const img = document.createElement("img");
+
+        img.src = sourceURL(source);
+        img.alt = "";
+        img.loading = "lazy";
+        img.draggable = false;
+
+        button.appendChild(img);
+
+        button.addEventListener("click",async () => {
+
+            if (selecting) return;
+
+            selecting = true;
+
+            try {
+
+                const response = await fetch(
+
+                    sourceURL(source)
+
+                );
+
+                if (!response.ok) {
+
+                    throw new Error(
+
+                        "Photograph unavailable."
+
+                    );
+
+                }
+
+                const blob = await response.blob();
+
+                await selectPhotograph(blob,source);
+
+                closeCameraRoll();
+
+            } catch(error) {
+
+                closeCameraRoll();
+
+                showError(
+
+                    "This photograph could not be opened."
+
+                );
+
+            } finally {
+
+                selecting = false;
+
+            }
+
+        });
+
+        libraryGrid.appendChild(button);
+
+    });
+
+}
+
+
+/* ========================================
+   OPEN PHOTO LIBRARY
+======================================== */
+
+function openPhotoLibrary() {
+
+    if (submitting || selecting) return;
+
+    clearError();
+
+    if (nativeMobile) {
+
+        nativePhotoInput.value = "";
+
+        nativePhotoInput.click();
+
+    } else {
+
+        renderCameraRoll();
+
+        cameraRoll.inert = false;
+
+        cameraRoll.setAttribute(
+
+            "aria-hidden",
+
+            "false"
+
+        );
+
+        submissionScreen.inert = true;
+
+        cameraRoll.classList.add("open");
+
+    }
+
+}
+
+function closeCameraRoll() {
+
+    cameraRoll.classList.remove("open");
+
+    cameraRoll.inert = true;
+
+    cameraRoll.setAttribute(
+
+        "aria-hidden",
+
+        "true"
+
+    );
+
+    submissionScreen.inert = false;
+
+}
+
+choosePhoto.addEventListener(
+
+    "click",
+
+    openPhotoLibrary
+
+);
+
+changePhoto.addEventListener(
+
+    "click",
+
+    openPhotoLibrary
+
+);
+
+$("libraryCancel").addEventListener("click",() => {
+
+    if (!selecting) {
+
+        closeCameraRoll();
+
+    }
+
+});
+
+$("browsePhotos").addEventListener("click",() => {
+
+    if (selecting) return;
+
+    nativePhotoInput.value = "";
+
+    nativePhotoInput.click();
+
+});
+
+
+/* ========================================
+   NATIVE PHOTO SELECTION
+======================================== */
+
+nativePhotoInput.addEventListener("change",async () => {
+
+    const file = nativePhotoInput.files[0];
+
+    if (
+
+        !file ||
+
+        selecting ||
+
+        submitting
+
+    ) return;
+
+    selecting = true;
+
+    try {
+
+        await selectPhotograph(file,null);
+
+        closeCameraRoll();
+
+    } catch(error) {
+
+        closeCameraRoll();
+
+        showError(
+
+            "Please choose a photograph your browser can open."
+
+        );
+
+    } finally {
+
+        selecting = false;
+
+    }
+
+});
+
+
+/* ========================================
+   FULL BLEED SELECTED PHOTO
+======================================== */
+
+async function selectPhotograph(blob,source = null) {
+
+    clearError();
+
+    const newURL = URL.createObjectURL(blob);
+
+    const testImage = new Image();
+
+    try {
+
+        testImage.src = newURL;
+
+        await testImage.decode();
+
+    } catch(error) {
+
+        URL.revokeObjectURL(newURL);
+
+        throw error;
+
+    }
+
+    if (selectedURL) {
+
+        URL.revokeObjectURL(selectedURL);
+
+    }
+
+    selectedBlob = blob;
+
+    selectedURL = newURL;
+
+    selectedSource = source;
+
+    selectedPhoto.src = selectedURL;
+
+    selectedPhoto.style.objectFit = "cover";
+
+    selectedPhoto.style.objectPosition = "50% 50%";
+
+    selectedPhoto.hidden = false;
+
+    choosePhoto.hidden = true;
+
+    changePhoto.hidden = false;
+
+    sendToArchive.disabled = false;
+
+}
+
+
+/* ========================================
+   CHECK FOR EXACT PHOTO DUPLICATES
+======================================== */
+
+async function findExistingPhoto() {
+
+    if (selectedSource) {
+
+        return photos.findIndex(photo =>
+
+            photo.image === selectedSource ||
+
+            photo.panorama?.includes(selectedSource)
+
+        );
+
+    }
+
+    const selectedBytes = new Uint8Array(
+
+        await selectedBlob.arrayBuffer()
+
+    );
+
+    async function matches(source) {
+
+        try {
+
+            const response = await fetch(
+
+                sourceURL(source)
+
+            );
+
+            if (!response.ok) return false;
+
+            const buffer = await response.arrayBuffer();
+
+            if (
+
+                buffer.byteLength !==
+
+                selectedBytes.length
+
+            ) return false;
+
+            const bytes = new Uint8Array(buffer);
+
+            for (let i = 0; i < bytes.length; i++) {
+
+                if (bytes[i] !== selectedBytes[i]) {
+
+                    return false;
+
+                }
+
+            }
+
+            return true;
+
+        } catch(error) {
+
+            return false;
+
+        }
+
+    }
+
+    const results = await Promise.all(
+
+        photos.map(async photo => {
+
+            const sources =
+
+                photo.panorama || [photo.image];
+
+            const matchesForPhoto = await Promise.all(
+
+                sources.map(matches)
+
+            );
+
+            return matchesForPhoto.some(Boolean);
+
+        })
+
+    );
+
+    return results.indexOf(true);
+
+}
+
+
+/* ========================================
+   SEND PHOTO TO ARCHIVE
+
+   NO ACCUMULATING TEST DUPLICATES
+======================================== */
+
+sendToArchive.addEventListener("click",async () => {
+
+    if (
+
+        !selectedBlob ||
+
+        submitting ||
+
+        selecting
+
+    ) return;
+
+    submitting = true;
+
+    sendToArchive.disabled = true;
+
+    changePhoto.disabled = true;
+
+    clearError();
+
+    const id =
+
+        typeof crypto.randomUUID === "function"
+
+            ? crypto.randomUUID()
+
+            : Date.now() + "-" +
+
+              Math.random().toString(36).slice(2);
+
+    const record = {
+
+        id: id,
+
+        blob: selectedBlob,
+
+        timestamp: Date.now()
+
+    };
+
+    try {
+
+        await savePhotograph(record);
+
+        /*
+           Start with one original collection.
+
+           Previous test submissions are not
+           inserted again.
+        */
+
+        photos = originalPhotos.map(photo => ({
+
+            ...photo
+
+        }));
+
+        const existingIndex = await findExistingPhoto();
+
+        let incomingPhoto;
+
+        /*
+           If a photograph already exists,
+           move its tab instead of duplicating it.
+        */
+
+        if (existingIndex !== -1) {
+
+            incomingPhoto = {
+
+                ...photos.splice(existingIndex,1)[0],
+
+                id: id,
+
+                userPhoto: true
+
+            };
+
+        } else {
+
+            incomingPhoto = {
+
+                id: id,
+
+                image: URL.createObjectURL(selectedBlob),
+
+                position: "50% 50%",
+
+                userPhoto: true
+
+            };
+
+        }
+
+        const insertionIndex = Math.floor(
+
+            photos.length / 2
+
+        );
+
+        photos.splice(
+
+            insertionIndex,
+
+            0,
+
+            incomingPhoto
+
+        );
+
+        await enterArchive(id);
+
+    } catch(error) {
+
+        console.error(error);
+
+        showError(
+
+            "Your photograph could not be added. Please try again."
+
+        );
+
+        sendToArchive.disabled = false;
+
+        changePhoto.disabled = false;
+
+    } finally {
+
+        submitting = false;
+
+    }
+
+});
+
+
+/* ========================================
+   CREATE SAFARI TAB
+======================================== */
+
+function createTab(photo,index,copy) {
+
+    const tab = document.createElement("article");
+
+    tab.className = "photo-tab";
+
+    tab.dataset.index = index;
+
+    tab.dataset.copy = copy;
+
+    tab.dataset.image = photo.image;
+
+    if (photo.id) {
+
+        tab.dataset.id = photo.id;
+
+    }
+
+    tab.style.zIndex =
+
+        copy * photos.length + index + 1;
+
+    const motion = document.createElement("div");
+
+    motion.className = "tab-motion";
+
+    const surface = document.createElement("div");
+
+    surface.className = "tab-surface";
+
+    const img = document.createElement("img");
+
+    img.className = "tab-photo";
+
+    img.alt = "";
+
+    img.draggable = false;
+
+    img.loading = "lazy";
+
+    img.decoding = "async";
+
+    img.style.objectPosition =
+
+        photo.position || "50% 50%";
+
+
+    /* ====================================
+       APPROVED PHOTO CROPPING
+
+       PORTRAITS REMAIN AS THEY ARE.
+       LANDSCAPES ARE MODERATELY ZOOMED.
+    ==================================== */
+
+    function fitTabCrop() {
+
+        const width = img.naturalWidth;
+
+        const height = img.naturalHeight;
+
+        if (!width || !height) return;
+
+        /* PORTRAIT AND SQUARE */
+
+        if (width <= height) {
+
+            img.style.objectPosition =
+
+                photo.position || "50% 50%";
+
+            img.style.transform = "none";
+
+            img.style.transformOrigin = "center";
+
+            img.style.height = "100%";
+
+            img.style.top = "0";
+
+            return;
+
+        }
+
+        /* LANDSCAPE */
+
+        img.style.objectPosition = "50% 50%";
+
+        img.style.transformOrigin = "50% 15%";
+
+        img.style.transform = "scale(1.12)";
+
+        img.style.height = "145%";
+
+        img.style.top = "-48%";
+
+    }
+
+    img.addEventListener(
+
+        "load",
+
+        fitTabCrop,
+
+        { once: true }
+
+    );
+
+    img.src = sourceURL(photo.image);
+
+    if (img.complete && img.naturalWidth) {
+
+        fitTabCrop();
+
+    }
+
+    const cross = document.createElement("span");
+
+    cross.className = "tab-cross";
+
+    cross.textContent = "×";
+
+    const hit = document.createElement("button");
+
+    hit.className = "tab-hit-area";
+
+    hit.tabIndex =
+
+        copy === MIDDLE_COPY ? 0 : -1;
+
+    hit.setAttribute(
+
+        "aria-label",
+
+        photo.panorama
+
+            ? "Open photographic panorama"
+
+            : "Open photograph"
+
+    );
+
+    surface.appendChild(img);
+
+    surface.appendChild(cross);
+
+    motion.appendChild(surface);
+
+    tab.appendChild(motion);
+
+    tab.appendChild(hit);
+
+    hit.addEventListener("click",() => {
+
+        if (
+
+            suppressClick ||
+
+            arriving ||
+
+            overlayOpen ||
+
+            overlayClosing
+
+        ) return;
+
+        openPhoto(photo,tab);
+
+    });
+
+    return tab;
+
+}
+
+
+/* ========================================
+   BUILD ENDLESS ARCHIVE
+======================================== */
+
+function renderArchive() {
+
+    const fragment =
+
+        document.createDocumentFragment();
+
+    for (
+
+        let copy = 0;
+
+        copy < LOOP_COPIES;
+
+        copy++
+
+    ) {
+
+        photos.forEach((photo,index) => {
+
+            fragment.appendChild(
+
+                createTab(photo,index,copy)
+
+            );
+
+        });
+
+    }
+
+    tabStack.replaceChildren(fragment);
+
+}
+
+
+/* ========================================
+   MEASURE INFINITE LOOP
+======================================== */
+
+function measureArchive() {
+
+    const first = tabStack.querySelector(
+
+        '.photo-tab[data-copy="0"]'
+
+    );
+
+    const middle = tabStack.querySelector(
+
+        '.photo-tab[data-copy="2"]'
+
+    );
+
+    const next = tabStack.querySelector(
+
+        '.photo-tab[data-copy="3"]'
+
+    );
+
+    if (!first || !middle || !next) return;
+
+    tabStep = first.offsetHeight;
+
+    cycleStart = middle.offsetTop;
+
+    cycleHeight =
+
+        next.offsetTop - middle.offsetTop;
+
+}
+
+
+/* ========================================
+   CENTER CONTRIBUTED PHOTOGRAPH
+======================================== */
+
+function centerTab(tab) {
+
+    if (!tab) return;
+
+    archiveScroll.scrollTop =
+
+        tab.offsetTop +
+
+        tabStep / 2 -
+
+        archiveScroll.clientHeight / 2;
+
+}
+
+
+/* ========================================
+   IMAGE PRELOADING
+======================================== */
+
+const imageCache = new Map();
+
+function preloadImage(source) {
+
+    if (imageCache.has(source)) {
+
+        return imageCache.get(source);
+
+    }
+
+    const promise = new Promise(resolve => {
+
+        const img = new Image();
+
+        img.onload = () => resolve(img);
+
+        img.onerror = () => resolve(null);
+
+        img.src = sourceURL(source);
+
+        if (img.complete && img.naturalWidth) {
+
+            resolve(img);
+
+        }
+
+    });
+
+    imageCache.set(source,promise);
+
+    return promise;
+
+}
+
+
+/* ========================================
+   ENTER ARCHIVE AND PLOP NEW TAB
+======================================== */
+
+async function enterArchive(incomingID) {
+
+    arriving = true;
+
+    archiveOpen = true;
+
+    renderArchive();
+
+    await nextFrame();
+
+    measureArchive();
+
+    const incomingTab = [
+
+        ...tabStack.querySelectorAll(
+
+            '.photo-tab[data-copy="2"]'
+
+        )
+
+    ].find(tab => tab.dataset.id === incomingID);
+
+    if (!incomingTab) {
+
+        arriving = false;
+
+        archiveOpen = false;
+
+        throw new Error(
+
+            "Incoming photograph was not found."
+
+        );
+
+    }
+
+    centerTab(incomingTab);
+
+    archiveScroll.classList.add(
+
+        "locked",
+
+        "arrival-in-progress"
+
+    );
+
+    incomingTab.classList.add("arriving");
+
+    const incomingIndex = photos.findIndex(
+
+        photo => photo.id === incomingID
+
+    );
+
+    const nearby = photos.slice(
+
+        Math.max(0,incomingIndex - 7),
+
+        incomingIndex + 8
+
+    );
+
+    await Promise.race([
+
+        Promise.all(
+
+            nearby.map(photo =>
+
+                preloadImage(photo.image)
+
+            )
+
+        ),
+
+        delay(1800)
+
+    ]);
+
+    submissionScreen.classList.add("leaving");
+
+    submissionScreen.inert = true;
+
+    await delay(450);
+
+    submissionScreen.classList.remove(
+
+        "active",
+
+        "leaving"
+
+    );
+
+    archiveScreen.inert = false;
+
+    archiveScreen.classList.add("active");
+
+    await nextFrame();
+
+    await delay(200);
+
+    incomingTab.classList.add("settling");
+
+    await delay(1350);
+
+    incomingTab.classList.remove(
+
+        "arriving",
+
+        "settling"
+
+    );
+
+    incomingTab.classList.add("arrival-rest");
+
+    archiveScroll.classList.remove(
+
+        "locked",
+
+        "arrival-in-progress"
+
+    );
+
+    arriving = false;
+
+    incomingTab.addEventListener(
+
+        "pointerleave",
+
+        () => {
+
+            incomingTab.classList.remove(
+
+                "arrival-rest"
+
+            );
+
+        },
+
+        { once: true }
+
+    );
+
+    /*
+       Preload all five panorama sequences.
+    */
+
+    originalPhotos.forEach(photo => {
+
+        if (!photo.panorama) return;
+
+        photo.panorama.forEach(preloadImage);
+
+    });
+
+}
+
+
+/* ========================================
+   ENDLESS VERTICAL SCROLL
+
+   FULL COLLECTION REPEATS IN BOTH DIRECTIONS
+======================================== */
+
+function wrapScroll() {
+
+    if (
+
+        !archiveOpen ||
+
+        arriving ||
+
+        wrapping ||
+
+        overlayOpen ||
+
+        overlayClosing ||
+
+        !cycleHeight
+
+    ) return;
+
+    const center =
+
+        archiveScroll.scrollTop +
+
+        archiveScroll.clientHeight / 2;
+
+    const lowerBoundary =
+
+        cycleStart - cycleHeight * .75;
+
+    const upperBoundary =
+
+        cycleStart + cycleHeight * 1.75;
+
+    if (
+
+        center >= lowerBoundary &&
+
+        center <= upperBoundary
+
+    ) return;
+
+    const normalized =
+
+        (
+
+            (
+
+                (center - cycleStart) %
+
+                cycleHeight
+
+            ) + cycleHeight
+
+        ) % cycleHeight;
+
+    const nextScroll =
+
+        cycleStart +
+
+        normalized -
+
+        archiveScroll.clientHeight / 2;
+
+    const difference =
+
+        nextScroll - archiveScroll.scrollTop;
+
+    wrapping = true;
+
+    archiveScroll.scrollTop = nextScroll;
+
+    if (drag) {
+
+        drag.originalScroll += difference;
+
+    }
+
+    requestAnimationFrame(() => {
+
+        wrapping = false;
+
+    });
+
+}
+
+archiveScroll.addEventListener(
+
+    "scroll",
+
+    wrapScroll,
+
+    { passive: true }
+
+);
+
+
+/* ========================================
+   DESKTOP WHEEL SCROLL
+======================================== */
+
+archiveScroll.addEventListener("wheel",event => {
+
+    if (event.ctrlKey) return;
+
+    if (arriving || overlayOpen) {
+
+        event.preventDefault();
+
+        return;
+
+    }
+
+    if (
+
+        Math.abs(event.deltaX) >
+
+        Math.abs(event.deltaY)
+
+    ) {
+
+        event.preventDefault();
+
+        archiveScroll.scrollTop += event.deltaX;
+
+    }
+
+},{ passive: false });
+
+
+/* ========================================
+   DESKTOP CLICK AND DRAG
+======================================== */
+
+archiveScroll.addEventListener("pointerdown",event => {
+
+    if (
+
+        event.pointerType !== "mouse" ||
+
+        event.button !== 0 ||
+
+        arriving ||
+
+        overlayOpen
+
+    ) return;
+
+    drag = {
+
+        startY: event.clientY,
+
+        originalScroll: archiveScroll.scrollTop,
+
+        pointerId: event.pointerId,
+
+        moved: false
+
+    };
+
+});
+
+window.addEventListener("pointermove",event => {
+
+    if (!drag) return;
+
+    if (event.pointerId !== drag.pointerId) return;
+
+    const difference =
+
+        event.clientY - drag.startY;
+
+    if (
+
+        !drag.moved &&
+
+        Math.abs(difference) > 6
+
+    ) {
+
+        drag.moved = true;
+
+        archiveScroll.classList.add("dragging");
+
+        try {
+
+            archiveScroll.setPointerCapture(
+
+                event.pointerId
+
+            );
+
+        } catch(error) {}
+
+    }
+
+    if (!drag.moved) return;
+
+    event.preventDefault();
+
+    archiveScroll.scrollTop =
+
+        drag.originalScroll - difference;
+
+    wrapScroll();
+
+},{ passive: false });
+
+function finishDrag() {
+
+    if (!drag) return;
+
+    if (drag.moved) {
+
+        suppressClick = true;
+
+        setTimeout(() => {
+
+            suppressClick = false;
+
+        },150);
+
+    }
+
+    archiveScroll.classList.remove("dragging");
+
+    drag = null;
+
+}
+
+window.addEventListener(
+
+    "pointerup",
+
+    finishDrag
+
+);
+
+window.addEventListener(
+
+    "pointercancel",
+
+    finishDrag
+
+);
+
+
+/* ========================================
+   OPEN PHOTOGRAPH IN CENTER
+
+   BACKGROUND TABS REMAIN VISIBLE
+======================================== */
+
+function openPhoto(photo,tab) {
+
+    if (
+
+        arriving ||
+
+        overlayOpen ||
+
+        overlayClosing
+
+    ) return;
+
+    overlayOpen = true;
+
+    activePhoto = photo;
+
+    activeTab = tab;
+
+    savedScroll = archiveScroll.scrollTop;
+
+    archiveScroll.classList.add("locked");
+
+    archiveScreen.inert = true;
+
+    photoOverlay.inert = false;
+
+    photoOverlay.setAttribute(
+
+        "aria-hidden",
+
+        "false"
+
+    );
+
+    resetPanorama();
+
+    if (photo.panorama) {
+
+        /*
+           PANORAMA:
+
+           NO X BUTTON
+           NO REPLAY BUTTON
+           NO PINK DOTS
+           NO TEXT
+        */
+
+        photoClose.hidden = true;
+
+        fullImage.hidden = true;
+
+        panoramaView.classList.add("active");
+
+        frameA.src = sourceURL(photo.image);
+
+        frameA.classList.add("active");
+
+        photoOverlay.classList.add("open");
+
+        photoOverlay.focus({
+
+            preventScroll: true
+
+        });
+
+        playPanorama(photo.panorama);
+
+    } else {
+
+        /*
+           REGULAR PHOTOGRAPH:
+
+           RECTANGULAR IMAGE
+           BLUE OUTLINE
+           SMALL X IN TOP LEFT
+        */
+
+        photoClose.hidden = false;
+
+        fullImage.hidden = false;
+
+        fullImage.src = sourceURL(photo.image);
+
+        panoramaView.classList.remove("active");
+
+        photoOverlay.classList.add("open");
+
+        requestAnimationFrame(positionPhotoClose);
+
+        setTimeout(positionPhotoClose,680);
+
+        photoClose.focus({
+
+            preventScroll: true
+
+        });
+
+    }
+
+}
+
+
+/* ========================================
+   POSITION X FOR REGULAR PHOTOGRAPHS ONLY
+======================================== */
+
+function positionPhotoClose() {
+
+    if (!overlayOpen) return;
+
+    if (activePhoto && activePhoto.panorama) {
+
+        photoClose.hidden = true;
+
+        return;
+
+    }
+
+    photoClose.hidden = false;
+
+    const rect = fullImage.getBoundingClientRect();
+
+    const parent = photoOverlay.getBoundingClientRect();
+
+    photoClose.style.left =
+
+        (rect.left - parent.left + 4) + "px";
+
+    photoClose.style.top =
+
+        (rect.top - parent.top + 4) + "px";
+
+}
+
+photoClose.addEventListener(
+
+    "click",
+
+    closePhoto
+
+);
+
+fullImage.addEventListener(
+
+    "load",
+
+    positionPhotoClose
+
+);
+
+window.addEventListener(
+
+    "resize",
+
+    positionPhotoClose
+
+);
+
+
+/* ========================================
+   TAP OUTSIDE TO DISMISS
+
+   PANORAMAS HAVE NO X BUTTON.
+======================================== */
+
+photoOverlay.addEventListener("click",event => {
+
+    if (!overlayOpen || overlayClosing) return;
+
+    if (activePhoto && activePhoto.panorama) {
+
+        /*
+           Tapping the final collage itself
+           keeps it open.
+        */
+
+        if (
+
+            event.target.closest(
+
+                ".panorama-strip.visible"
+
+            )
+
+        ) return;
+
+        /*
+           While individual frames are playing,
+           keep taps on the visible photograph
+           from dismissing it.
+        */
+
+        const activeFrame = panoramaView.querySelector(
+
+            ".panorama-frame.active"
+
+        );
+
+        if (
+
+            activeFrame &&
+
+            activeFrame.naturalWidth &&
+
+            activeFrame.naturalHeight
+
+        ) {
+
+            const rect =
+
+                activeFrame.getBoundingClientRect();
+
+            const scale = Math.min(
+
+                rect.width / activeFrame.naturalWidth,
+
+                rect.height / activeFrame.naturalHeight
+
+            );
+
+            const imageWidth =
+
+                activeFrame.naturalWidth * scale;
+
+            const imageHeight =
+
+                activeFrame.naturalHeight * scale;
+
+            const imageLeft =
+
+                rect.left +
+
+                (rect.width - imageWidth) / 2;
+
+            const imageTop =
+
+                rect.top +
+
+                (rect.height - imageHeight) / 2;
+
+            if (
+
+                event.clientX >= imageLeft &&
+
+                event.clientX <= imageLeft + imageWidth &&
+
+                event.clientY >= imageTop &&
+
+                event.clientY <= imageTop + imageHeight
+
+            ) return;
+
+        }
+
+        closePhoto();
+
+        return;
+
+    }
+
+    /*
+       REGULAR PHOTOGRAPHS:
+
+       CLOSE WITH X OR BY TAPPING OUTSIDE.
+    */
+
+    if (event.target === photoOverlay) {
+
+        closePhoto();
+
+    }
+
+});
+
+
+/* ========================================
+   RESET PANORAMA
+======================================== */
+
+function resetPanorama() {
+
+    panoramaRun++;
+
+    frameA.classList.remove("active");
+
+    frameB.classList.remove("active");
+
+    panoramaStrip.classList.remove("visible");
+
+    panoramaStrip.replaceChildren();
+
+}
+
+
+/* ========================================
+   AUTOMATIC PANORAMA PLAYBACK
+
+   FIVE SEQUENCES:
+
+   DUO1 - DUO5
+   M11 - M55
+   S1 - S4
+   SK11 - SK44
+   SKAA - SKDD
+
+   NO REPLAY
+   NO DOTS
+   NO BUTTONS
+
+   ENDS ON THE ALIGNED COLLAGE STRIP
+======================================== */
+
+async function playPanorama(sequence) {
+
+    resetPanorama();
+
+    const run = panoramaRun;
+
+    const stillPlaying = () =>
+
+        overlayOpen &&
+
+        !overlayClosing &&
+
+        panoramaRun === run;
+
+    panoramaView.classList.add("active");
+
+    photoClose.hidden = true;
+
+    /*
+       Prepare final collage.
+    */
+
+    sequence.forEach(source => {
+
+        const img = document.createElement("img");
+
+        img.src = sourceURL(source);
+
+        img.alt = "";
+
+        img.draggable = false;
+
+        panoramaStrip.appendChild(img);
+
+    });
+
+    /*
+       Display the first photograph.
+    */
+
+    frameA.src = sourceURL(sequence[0]);
+
+    frameA.classList.add("active");
+
+    let current = frameA;
+
+    let incoming = frameB;
+
+    /*
+       Preload sequence for smooth playback.
+    */
+
+    const loadedFrames = await Promise.all(
+
+        sequence.map(preloadImage)
+
+    );
+
+    if (!stillPlaying()) return;
+
+    await delay(550);
+
+    /*
+       Automatically flip through
+       every photograph in the sequence.
+    */
+
+    for (
+
+        let index = 1;
+
+        index < sequence.length;
+
+        index++
+
+    ) {
+
+        if (!stillPlaying()) return;
+
+        if (!loadedFrames[index]) continue;
+
+        incoming.src = sourceURL(
+
+            sequence[index]
+
+        );
+
+        try {
+
+            await incoming.decode();
+
+        } catch(error) {
+
+            continue;
+
+        }
+
+        if (!stillPlaying()) return;
+
+        incoming.classList.add("active");
+
+        current.classList.remove("active");
+
+        const previous = current;
+
+        current = incoming;
+
+        incoming = previous;
+
+        await delay(390);
+
+    }
+
+    if (!stillPlaying()) return;
+
+    await delay(300);
+
+    if (!stillPlaying()) return;
+
+    /*
+       Fade directly into the final collage.
+
+       Every image has the same height.
+       No negative gaps.
+       No replay controls.
+    */
+
+    panoramaStrip.classList.add("visible");
+
+    current.classList.remove("active");
+
+    incoming.classList.remove("active");
+
+    /*
+       The collage remains visible indefinitely.
+
+       User taps outside the strip
+       to return to the archive.
+    */
+
+}
+
+
+/* ========================================
+   CLOSE CENTERED PHOTO OR PANORAMA
+======================================== */
+
+async function closePhoto() {
+
+    if (
+
+        !overlayOpen ||
+
+        overlayClosing
+
+    ) return;
+
+    overlayClosing = true;
+
+    panoramaRun++;
+
+    photoOverlay.classList.remove("open");
+
+    photoOverlay.inert = true;
+
+    photoOverlay.setAttribute(
+
+        "aria-hidden",
+
+        "true"
+
+    );
+
+    await delay(350);
+
+    resetPanorama();
+
+    panoramaView.classList.remove("active");
+
+    fullImage.removeAttribute("src");
+
+    frameA.removeAttribute("src");
+
+    frameB.removeAttribute("src");
+
+    archiveScroll.classList.remove("locked");
+
+    archiveScreen.inert = false;
+
+    archiveScroll.scrollTop = savedScroll;
+
+    overlayOpen = false;
+
+    overlayClosing = false;
+
+    activePhoto = null;
+
+    if (activeTab) {
+
+        const hit = activeTab.querySelector(
+
+            ".tab-hit-area"
+
+        );
+
+        if (hit) {
+
+            hit.focus({
+
+                preventScroll: true
+
+            });
+
+        }
+
+    }
+
+    activeTab = null;
+
+    wrapScroll();
+
+}
+
+
+/* ========================================
+   RETURN TO PERSONALIZED FOLDER MENU
+======================================== */
+
+function saveMenuState() {
+
+    try {
+
+        sessionStorage.setItem(
+
+            "undergarments-mobile-menu",
+
+            "true"
+
+        );
+
+    } catch(error) {}
+
+}
+
+async function returnToMenu(event) {
+
+    event.preventDefault();
+
+    if (
+
+        navigating ||
+
+        arriving ||
+
+        submitting
+
+    ) return;
+
+    navigating = true;
+
+    saveMenuState();
+
+    const currentScreen =
+
+        archiveOpen
+
+            ? archiveScreen
+
+            : submissionScreen;
+
+    currentScreen.classList.add("leaving");
+
+    await delay(400);
+
+    window.location.href = "./page1.html";
+
+}
+
+$("submissionBack").addEventListener(
+
+    "click",
+
+    returnToMenu
+
+);
+
+$("archiveBack").addEventListener(
+
+    "click",
+
+    returnToMenu
+
+);
+
+
+/* ========================================
+   KEYBOARD CONTROLS
+======================================== */
+
+document.addEventListener("keydown",event => {
+
+    if (event.key !== "Escape") return;
+
+    if (overlayOpen) {
+
+        closePhoto();
+
+    } else if (
+
+        cameraRoll.classList.contains("open") &&
+
+        !selecting
+
+    ) {
+
+        closeCameraRoll();
+
+    }
+
+});
+
+
+/* ========================================
+   MAINTAIN ARCHIVE POSITION ON RESIZE
+======================================== */
+
+window.addEventListener("resize",() => {
+
+    if (!archiveOpen || arriving) return;
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(() => {
+
+        const oldCycle = cycleHeight;
+
+        const oldStart = cycleStart;
+
+        const center =
+
+            (overlayOpen ? savedScroll : archiveScroll.scrollTop) +
+
+            archiveScroll.clientHeight / 2;
+
+        let fraction = 0;
+
+        if (oldCycle) {
+
+            fraction =
+
+                (
+
+                    (
+
+                        (center - oldStart) %
+
+                        oldCycle
+
+                    ) + oldCycle
+
+                ) % oldCycle / oldCycle;
+
+        }
+
+        measureArchive();
+
+        const newScroll =
+
+            cycleStart +
+
+            fraction * cycleHeight -
+
+            archiveScroll.clientHeight / 2;
+
+        if (overlayOpen) {
+
+            savedScroll = newScroll;
+
+        } else {
+
+            archiveScroll.scrollTop = newScroll;
+
+        }
+
+    },100);
+
+});
+
+
+/* ========================================
+   PREVENT DEFAULT IMAGE DRAGGING
+======================================== */
+
+document.addEventListener(
+
+    "dragstart",
+
+    event => event.preventDefault()
+
+);
+
+window.addEventListener("pageshow",() => {
+
+    navigating = false;
+
+    submissionScreen.classList.remove("leaving");
+
+    archiveScreen.classList.remove("leaving");
+
+});
+
+saveMenuState();
+
+</script>
+
+</body>
+</html>

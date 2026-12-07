@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>UNDERGARMENTS</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phone {
+      position: relative;
+      width: min(100vw, 430px);
+      height: min(100dvh, 932px);
+      background: linear-gradient(180deg, #98a3b8 0%, #a59faf 55%, #8f8898 100%);
+      overflow: hidden;
+    }
+
+    .dynamic-island {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 114px;
+      height: 32px;
+      border-radius: 999px;
+      background: #000;
+      z-index: 5;
+    }
+
+    .status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      padding: 18px 26px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #fff;
+      font-size: 15px;
+      font-weight: 600;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    .status-right {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .home-screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 10px;
+    }
+
+    .single-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    /* THIS MUST STAY TRANSPARENT */
+    .app-icon {
+      width: 90px;
+      height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      overflow: visible;
+      transition: transform 0.18s ease;
+    }
+
+    .app-icon img {
+      width: 90px;
+      height: 90px;
+      object-fit: contain;
+      display: block;
+      background: transparent;
+      border: none;
+      outline: none;
+      box-shadow: none;
+      border-radius: 0;
+    }
+
+    .single-app:active .app-icon {
+      transform: scale(0.95);
+    }
+
+    .app-label {
+      font-size: 15px;
+      font-weight: 500;
+      color: white;
+      white-space: nowrap;
+      text-align: center;
+      text-shadow: 0 1px 4px rgba(0,0,0,0.28);
+    }
+
+    .home-indicator {
+      position: absolute;
+      bottom: 9px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 132px;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.95);
+    }
+
+    .launch-layer {
+      position: absolute;
+      overflow: hidden;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      z-index: 30;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-radius: 24px;
+    }
+
+    .launch-layer.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .launch-layer.expanding {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100% !important;
+      height: 100% !important;
+      border-radius: 0;
+      background: transparent;
+      transition:
+        top 0.55s cubic-bezier(.2,.8,.2,1),
+        left 0.55s cubic-bezier(.2,.8,.2,1),
+        width 0.55s cubic-bezier(.2,.8,.2,1),
+        height 0.55s cubic-bezier(.2,.8,.2,1),
+        border-radius 0.55s ease;
+    }
+
+    .launch-image {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: transparent;
+      transition:
+        width 0.55s cubic-bezier(.2,.8,.2,1),
+        height 0.55s cubic-bezier(.2,.8,.2,1),
+        opacity 0.18s ease;
+    }
+
+    .launch-layer.expanding .launch-image {
+      width: 110px;
+      height: 110px;
+    }
+
+    .launch-layer.finishing .launch-image {
+      opacity: 0;
+    }
+
+    @media (min-width: 600px) {
+      .phone {
+        width: min(390px, 44dvh);
+        height: min(844px, 96dvh);
+        border-radius: 42px;
+        box-shadow:
+          0 0 0 1px #444,
+          0 0 0 7px #111,
+          0 18px 70px rgba(0,0,0,0.6);
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone" id="phone">
+    <div class="dynamic-island"></div>
+
+    <div class="status-bar">
+      <span id="clock">10:07</span>
+
+      <div class="status-right">
+        <svg width="19" height="13" viewBox="0 0 19 13" fill="white">
+          <rect x="0" y="9" width="3" height="4" rx="1"></rect>
+          <rect x="5" y="6" width="3" height="7" rx="1"></rect>
+          <rect x="10" y="3" width="3" height="10" rx="1"></rect>
+          <rect x="15" y="0" width="3" height="13" rx="1"></rect>
+        </svg>
+
+        <svg width="16" height="13" viewBox="0 0 16 13" fill="none" stroke="white" stroke-width="2" stroke-linecap="round">
+          <path d="M1 4 Q8 -2 15 4"></path>
+          <path d="M4 7 Q8 3 12 7"></path>
+          <path d="M7 10 Q8 9 9 10"></path>
+        </svg>
+
+        <svg width="25" height="13" viewBox="0 0 25 13">
+          <rect x=".5" y="1" width="21" height="11" rx="3" stroke="white" fill="none"></rect>
+          <rect x="3" y="3" width="16" height="7" rx="1.5" fill="white"></rect>
+          <rect x="23" y="4" width="2" height="5" rx="1" fill="white"></rect>
+        </svg>
+      </div>
+    </div>
+
+    <section class="home-screen">
+      <button class="single-app" id="appButton" aria-label="Open UNDERGARMENTS">
+        <div class="app-icon" id="appIcon">
+          <img src="app-icon.png" alt="UNDERGARMENTS app icon">
+        </div>
+        <div class="app-label">UNDERGARMENTS</div>
+      </button>
+    </section>
+
+    <div class="home-indicator"></div>
+
+    <div class="launch-layer" id="launchLayer">
+      <img class="launch-image" src="app-icon.png" alt="">
+    </div>
+  </main>
+
+  <script>
+    function updateClock() {
+      const clock = document.getElementById("clock");
+      const now = new Date();
+      clock.textContent = now.toLocaleTimeString("en-US", {
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: false
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+
+    const appButton = document.getElementById("appButton");
+    const appIcon = document.getElementById("appIcon");
+    const phone = document.getElementById("phone");
+    const launchLayer = document.getElementById("launchLayer");
+
+    let launching = false;
+
+    appButton.addEventListener("click", () => {
+      if (launching) return;
+      launching = true;
+
+      const iconRect = appIcon.getBoundingClientRect();
+      const phoneRect = phone.getBoundingClientRect();
+
+      launchLayer.style.left = (iconRect.left - phoneRect.left) + "px";
+      launchLayer.style.top = (iconRect.top - phoneRect.top) + "px";
+      launchLayer.style.width = iconRect.width + "px";
+      launchLayer.style.height = iconRect.height + "px";
+
+      launchLayer.classList.add("visible");
+      void launchLayer.offsetWidth;
+
+      requestAnimationFrame(() => {
+        launchLayer.classList.add("expanding");
+      });
+
+      setTimeout(() => {
+        launchLayer.classList.add("finishing");
+      }, 520);
+
+      setTimeout(() => {
+        window.location.href = "page1.html";
+      }, 680);
+    });
+
+    window.addEventListener("pageshow", () => {
+      launching = false;
+      launchLayer.className = "launch-layer";
+      launchLayer.style.left = "";
+      launchLayer.style.top = "";
+      launchLayer.style.width = "";
+      launchLayer.style.height = "";
+    });
+  </script>
+</body>
+</html>

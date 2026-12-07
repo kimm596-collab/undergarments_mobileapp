@@ -1,0 +1,5584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="manifest" href="manifest.json">
+
+<title>UNDERGARMENTS — message archives</title>
+
+<link rel="preload" as="image" href="./archive-text.png?v=2">
+
+<style>
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+    --pink: #e44692;
+    --message-pink: #cb3b81;
+    --writing-pink: #bd3077;
+    --white: #fff7fb;
+
+    --tab-width: clamp(280px,23vw,350px);
+    --tab-height: clamp(290px,47vh,445px);
+    --tab-spacing: clamp(130px,11vw,170px);
+
+    --tab-perspective: 850px;
+    --tab-angle: 32deg;
+
+    --header-height: 240px;
+    --stack-lift: 80px;
+    --hover-lift: 50px;
+    --landing-distance: 180px;
+
+    --motion: cubic-bezier(.22,1,.36,1);
+
+    --ios-font:
+        "Helvetica Neue",
+        Helvetica,
+        Arial,
+        sans-serif;
+
+    --header-gradient: linear-gradient(
+        180deg,
+        #ed8ab9 0%,
+        #db609c 48%,
+        #c44485 50%,
+        #ac2c6c 100%
+    );
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: #000;
+}
+
+body {
+    font-family: var(--ios-font);
+    color: var(--white);
+    -webkit-font-smoothing: antialiased;
+}
+
+button,
+a {
+    font-family: inherit;
+}
+
+button {
+    padding: 0;
+    border: none;
+    appearance: none;
+    -webkit-appearance: none;
+    background: transparent;
+    cursor: pointer;
+}
+
+a {
+    color: inherit;
+    text-decoration: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+.message-tab:focus-visible {
+    outline: 1px solid var(--pink);
+    outline-offset: 3px;
+}
+
+/* =========================================
+   SMOOTH ARCHIVE ENTRANCE
+   ========================================= */
+
+.archive-screen {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    background: #000;
+
+    opacity: 0;
+
+    transition:
+        opacity .26s cubic-bezier(.22,.61,.36,1);
+}
+
+.archive-screen.ready {
+    opacity: 1;
+}
+
+.archive-screen.fade-out {
+    opacity: 0;
+    transition: opacity .4s ease;
+}
+
+/* ORIGINAL HEADER */
+
+.archive-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--header-height);
+    background: transparent;
+    pointer-events: none;
+    z-index: 300;
+}
+
+.back-link {
+    position: absolute;
+    top: 20px;
+    left: 22px;
+
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    color: var(--pink);
+    font-size: 13px;
+    pointer-events: auto;
+}
+
+.back-link svg {
+    width: 13px;
+    height: 18px;
+}
+
+/* ORIGINAL PINK FOLDER */
+
+.send-link {
+    position: absolute;
+    top: 21px;
+    right: 28px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+
+    color: var(--pink);
+    pointer-events: auto;
+}
+
+.folder-icon {
+    display: block;
+    width: 57px;
+    height: 44px;
+    overflow: visible;
+
+    filter: drop-shadow(
+        0 3px 5px rgba(0,0,0,.25)
+    );
+
+    transition:
+        transform .35s var(--motion),
+        filter .25s ease;
+}
+
+.send-link:hover .folder-icon {
+    transform: translateY(-4px);
+    filter: brightness(1.08);
+}
+
+.send-link:active .folder-icon {
+    transform: scale(.95);
+}
+
+.send-label {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: .025em;
+}
+
+/* ORIGINAL TITLE */
+
+.archive-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    padding-top: 111px;
+    transform: translateY(80px);
+}
+
+.archive-title {
+    font-size: clamp(38px,4.2vw,65px);
+    font-weight: 700;
+    letter-spacing: -.055em;
+    line-height: 1.08;
+
+    color: var(--pink);
+
+    text-align: center;
+    text-transform: lowercase;
+}
+
+/* ORIGINAL INFINITE SCROLL */
+
+.archive-scroll {
+    position: absolute;
+    inset: 0;
+
+    overflow-x: auto;
+    overflow-y: hidden;
+
+    scrollbar-width: none;
+    scroll-behavior: auto;
+
+    overscroll-behavior: none;
+    overflow-anchor: none;
+
+    touch-action: pan-x;
+    -webkit-overflow-scrolling: touch;
+
+    cursor: grab;
+}
+
+.archive-scroll::-webkit-scrollbar {
+    display: none;
+}
+
+.archive-scroll.dragging {
+    cursor: grabbing;
+}
+
+.archive-scroll.locked {
+    overflow: hidden;
+    touch-action: none;
+}
+
+/* ORIGINAL TAB POSITION */
+
+.tab-stack {
+    position: relative;
+
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+
+    width: max-content;
+    min-width: 100%;
+
+    height: calc(
+        100% - var(--header-height)
+    );
+
+    padding: 35px 0 45px;
+
+    top: calc(
+        var(--header-height) - var(--stack-lift)
+    );
+
+    isolation: isolate;
+}
+
+/* ORIGINAL TAB GEOMETRY */
+
+.message-tab {
+    position: relative;
+
+    flex: 0 0 var(--tab-width);
+
+    width: var(--tab-width);
+    height: var(--tab-height);
+
+    margin-right: calc(
+        var(--tab-spacing) - var(--tab-width)
+    );
+
+    cursor: pointer;
+
+    user-select: none;
+    -webkit-user-select: none;
+
+    pointer-events: none;
+
+    transform-origin: left center;
+}
+
+.message-tab:last-child {
+    margin-right: 0;
+}
+
+.tab-hit-area {
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: var(--tab-spacing);
+    height: 100%;
+
+    pointer-events: auto;
+    z-index: 9;
+
+    cursor: pointer;
+    background: transparent;
+}
+
+.tab-motion {
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+
+    transform: translateY(0);
+
+    transition:
+        transform .55s var(--motion);
+}
+
+/* =========================================
+   ORIGINAL PHOTOGRAPHIC GLASS SURFACE
+   ========================================= */
+
+.tab-surface {
+    position: absolute;
+    inset: 0;
+
+    overflow: hidden;
+
+    background-image:
+        url("./archive-text.png?v=2");
+
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center center;
+
+    transform:
+        perspective(var(--tab-perspective))
+        rotateY(var(--tab-angle));
+
+    transform-origin: left center;
+
+    transform-style: flat;
+
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+
+    border: none;
+    border-radius: 0;
+
+    isolation: isolate;
+
+    pointer-events: auto;
+
+    box-shadow:
+        -3px 1px 7px rgba(0,0,0,.32),
+        -1px 0 2px rgba(0,0,0,.18);
+}
+
+/*
+   Direct canvas rendering avoids converting
+   every photographic tab into a PNG first.
+
+   The photograph, text and pin remain
+   painted on the same flat surface.
+*/
+
+.tab-print {
+    position: absolute;
+    inset: 0;
+
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    transform: none;
+
+    pointer-events: none;
+
+    image-rendering: auto;
+}
+
+/* ORIGINAL HOVER */
+
+@media (hover:hover) {
+
+    .archive-screen:not(.arrival-in-progress)
+    .message-tab:not(.arrival-rest):hover
+    .tab-motion {
+
+        transform: translateY(
+            calc(-1 * var(--hover-lift))
+        );
+
+    }
+
+    .archive-scroll.dragging
+    .message-tab:hover
+    .tab-motion {
+
+        transform: translateY(0);
+
+    }
+
+}
+
+/* =========================================
+   LOCK INTERACTION DURING LANDING
+   ========================================= */
+
+.archive-screen.arrival-in-progress {
+    cursor: default;
+}
+
+.archive-scroll.arrival-locked {
+    overflow: hidden !important;
+    touch-action: none !important;
+    pointer-events: none !important;
+    cursor: default;
+}
+
+.archive-screen.arrival-in-progress
+.message-tab,
+
+.archive-screen.arrival-in-progress
+.tab-surface,
+
+.archive-screen.arrival-in-progress
+.tab-hit-area {
+    pointer-events: none !important;
+}
+
+.archive-screen.arrival-in-progress
+.message-tab
+.tab-motion {
+    transform: translateY(0);
+    transition: none;
+}
+
+/* =========================================
+   INITIAL LIFTED MESSAGE
+   ========================================= */
+
+.archive-screen.arrival-in-progress
+.message-tab.arriving
+.tab-motion {
+
+    transform: translate3d(
+        0,
+        calc(-1 * var(--landing-distance)),
+        0
+    );
+
+    transition: none;
+
+    will-change: transform;
+}
+
+/* =========================================
+   NEW ULTRA-SMOOTH LANDING
+
+   No long suspended pause.
+   No exaggerated bounce.
+   No change to tab perspective.
+   ========================================= */
+
+.archive-screen.arrival-in-progress
+.message-tab.settling
+.tab-motion {
+
+    animation:
+        smoothArchiveLanding
+        1.3s
+        both;
+
+    will-change: transform;
+
+}
+
+@keyframes smoothArchiveLanding {
+
+    0% {
+
+        transform: translate3d(
+            0,
+            calc(-1 * var(--landing-distance)),
+            0
+        );
+
+        animation-timing-function:
+            cubic-bezier(.35,.02,.22,1);
+
+    }
+
+    88% {
+
+        transform: translate3d(
+            0,
+            1.5px,
+            0
+        );
+
+        animation-timing-function:
+            cubic-bezier(.22,.61,.36,1);
+
+    }
+
+    100% {
+
+        transform: translate3d(0,0,0);
+
+    }
+
+}
+
+.message-tab.arrival-rest .tab-motion {
+    transform: translateY(0);
+}
+
+.message-tab.opening {
+    visibility: hidden;
+}
+
+/* ORIGINAL BACKGROUND DIMMING */
+
+.modal-backdrop {
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,.72);
+
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+
+    z-index: 20000;
+
+    transition:
+        opacity .45s ease,
+        visibility .45s ease;
+}
+
+.modal-backdrop.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+/* ORIGINAL MORPH WINDOW */
+
+.morph-window {
+    position: fixed;
+
+    top: 0;
+    left: 0;
+
+    width: 0;
+    height: 0;
+
+    overflow: hidden;
+
+    background: var(--message-pink);
+
+    transform:
+        perspective(var(--tab-perspective))
+        rotateY(var(--tab-angle));
+
+    transform-origin: left center;
+    transform-style: flat;
+
+    border-radius: 0;
+
+    visibility: hidden;
+    pointer-events: none;
+
+    z-index: 20002;
+
+    transition:
+        top .65s var(--motion),
+        left .65s var(--motion),
+        width .65s var(--motion),
+        height .65s var(--motion),
+        transform .65s var(--motion),
+        border-radius .65s var(--motion);
+}
+
+.morph-window.visible {
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.morph-window.lifted {
+    transform:
+        translateY(-25px)
+        perspective(var(--tab-perspective))
+        rotateY(var(--tab-angle));
+}
+
+.morph-window.expanded {
+    transform: none;
+    border-radius: 12px 12px 24px 24px;
+}
+
+.morph-preview {
+    position: absolute;
+    inset: 0;
+
+    overflow: hidden;
+
+    opacity: 1;
+    pointer-events: none;
+
+    transition: opacity .4s ease;
+}
+
+.morph-preview .tab-surface {
+    transform: none;
+    box-shadow: none;
+    pointer-events: none;
+}
+
+.morph-window.expanded .morph-preview {
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* ORIGINAL PINK DRAFTS WINDOW */
+
+.draft-content {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: var(--message-pink);
+
+    opacity: 0;
+    pointer-events: none;
+
+    transition: opacity .3s ease;
+}
+
+.morph-window.expanded .draft-content {
+    opacity: 1;
+    pointer-events: auto;
+    transition-delay: .22s;
+}
+
+/* ORIGINAL VINTAGE TOPBAR */
+
+.drafts-topbar {
+    position: relative;
+
+    width: 100%;
+    height: 56px;
+
+    flex-shrink: 0;
+
+    background: var(--header-gradient);
+
+    border: 1px solid #8c2859;
+    border-bottom: 0;
+
+    border-radius: 12px 12px 0 0;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.26);
+}
+
+.drafts-title {
+    position: absolute;
+
+    top: 50%;
+    left: 50%;
+
+    transform: translate(-50%,-50%);
+
+    color: #000;
+
+    font-size: 24px;
+    font-weight: 700;
+
+    letter-spacing: -.035em;
+    line-height: 1;
+}
+
+.drafts-back {
+    position: absolute;
+
+    top: 50%;
+    left: 10px;
+
+    transform: translateY(-50%);
+
+    width: 83px;
+    height: 35px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    padding-left: 9px;
+
+    color: #000;
+
+    font-size: 17px;
+    font-weight: 700;
+
+    letter-spacing: -.025em;
+
+    isolation: isolate;
+}
+
+.drafts-back svg {
+    position: absolute;
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+
+    z-index: -1;
+}
+
+.drafts-back:active {
+    filter: brightness(.85);
+}
+
+/* ORIGINAL MAIL ICON */
+
+.mail-icon {
+    position: absolute;
+
+    top: 50%;
+    right: 15px;
+
+    transform: translateY(-50%);
+
+    width: 43px;
+    height: 31px;
+
+    pointer-events: none;
+}
+
+.mail-icon svg {
+    display: block;
+
+    width: 100%;
+    height: 100%;
+
+    filter: drop-shadow(
+        0 2px 1px rgba(100,12,55,.28)
+    );
+}
+
+/* ORIGINAL DRAFTS BODY */
+
+.drafts-body {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 21px 23px 23px;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+
+    scrollbar-color:
+        rgba(0,0,0,.22) transparent;
+}
+
+.draft-recipient-section {
+    display: flex;
+    flex-direction: column;
+
+    gap: 8px;
+
+    width: 100%;
+
+    margin-bottom: 18px;
+
+    flex-shrink: 0;
+}
+
+.draft-field-row {
+    display: flex;
+    align-items: center;
+
+    gap: 8px;
+
+    min-height: 27px;
+
+    color: var(--white);
+
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.draft-field-label {
+    flex-shrink: 0;
+}
+
+.draft-field-value {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.draft-field-icon {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+
+    flex-shrink: 0;
+
+    width: 31px;
+    gap: 4px;
+
+    color: #090509;
+}
+
+.draft-field-icon svg:first-child {
+    width: 18px;
+    height: 18px;
+}
+
+.draft-field-icon svg:last-child {
+    width: 9px;
+    height: 9px;
+}
+
+/* ORIGINAL FULL MESSAGE */
+
+.full-message {
+    width: 100%;
+
+    flex-shrink: 0;
+
+    padding: 13px 12px;
+
+    border-radius: 7px;
+
+    background: var(--writing-pink);
+    color: var(--white);
+
+    font-size: 17px;
+    font-weight: 400;
+
+    line-height: 1.48;
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    box-shadow:
+        inset 0 1px 3px rgba(92,10,49,.10),
+        0 1px 0 rgba(255,255,255,.07);
+}
+
+.full-example-label {
+    display: none;
+
+    margin-top: 13px;
+
+    color: rgba(255,247,251,.7);
+
+    font-size: 10px;
+    text-align: right;
+
+    flex-shrink: 0;
+}
+
+.full-example-label.show {
+    display: none !important;
+}
+
+/* ORIGINAL BUBBLE TAIL */
+
+.draft-tail {
+    position: fixed;
+
+    width: 28px;
+    height: 27px;
+
+    background: var(--message-pink);
+
+    clip-path: polygon(
+        100% 0,
+        100% 70%,
+        20% 100%,
+        0 94%,
+        48% 58%,
+        55% 0
+    );
+
+    opacity: 0;
+
+    pointer-events: none;
+
+    z-index: 20001;
+
+    transition: opacity .25s ease;
+}
+
+.draft-tail.show {
+    opacity: 1;
+}
+
+/* TABLET */
+
+@media (min-width:681px) and (max-width:1000px) {
+
+    :root {
+        --tab-width: 285px;
+        --tab-height: 350px;
+        --tab-spacing: 140px;
+
+        --header-height: 220px;
+        --tab-perspective: 750px;
+
+        --stack-lift: 65px;
+        --hover-lift: 50px;
+    }
+
+    .archive-title {
+        font-size: 44px;
+    }
+
+    .archive-heading {
+        padding-top: 100px;
+    }
+
+}
+
+/* MOBILE */
+
+@media (max-width:680px) {
+
+    :root {
+        --tab-width: 230px;
+        --tab-height: clamp(240px,45vh,350px);
+
+        --tab-spacing: 118px;
+        --tab-angle: 32deg;
+        --tab-perspective: 650px;
+
+        --header-height: 195px;
+
+        --stack-lift: 45px;
+        --hover-lift: 40px;
+    }
+
+    .back-link {
+        top: 12px;
+        left: 10px;
+        font-size: 10px;
+    }
+
+    .back-link svg {
+        width: 9px;
+        height: 13px;
+    }
+
+    .send-link {
+        top: 10px;
+        right: 13px;
+        gap: 4px;
+    }
+
+    .folder-icon {
+        width: 37px;
+        height: 29px;
+    }
+
+    .send-label {
+        font-size: 10px;
+    }
+
+    .archive-heading {
+        padding-top: 89px;
+    }
+
+    .archive-title {
+        font-size: clamp(27px,7.2vw,39px);
+    }
+
+    .tab-stack {
+        padding: 25px 0 30px;
+    }
+
+    .drafts-topbar {
+        height: 48px;
+    }
+
+    .drafts-title {
+        font-size: 21px;
+    }
+
+    .drafts-back {
+        width: 70px;
+        height: 30px;
+        font-size: 14px;
+    }
+
+    .mail-icon {
+        width: 35px;
+        height: 26px;
+        right: 12px;
+    }
+
+    .drafts-body {
+        padding: 17px 18px 19px;
+    }
+
+    .draft-field-row {
+        font-size: 16px;
+    }
+
+    .full-message {
+        font-size: 16px;
+        padding: 12px 11px;
+    }
+
+}
+
+/* SHORT SCREENS */
+
+@media (max-height:650px) {
+
+    :root {
+        --header-height: 170px;
+
+        --tab-height: clamp(170px,43vh,280px);
+
+        --stack-lift: 20px;
+        --hover-lift: 30px;
+    }
+
+    .archive-heading {
+        padding-top: 65px;
+    }
+
+    .archive-title {
+        font-size: 36px;
+    }
+
+    .tab-stack {
+        padding-top: 18px;
+        padding-bottom: 18px;
+    }
+
+}
+
+/* REDUCED MOTION */
+
+@media (prefers-reduced-motion:reduce) {
+
+    *,
+    *::before,
+    *::after {
+
+        animation-duration: .01ms !important;
+        transition-duration: .01ms !important;
+        transition-delay: 0ms !important;
+
+    }
+
+    .archive-screen.arrival-in-progress
+    .message-tab.arriving
+    .tab-motion,
+
+    .archive-screen.arrival-in-progress
+    .message-tab.settling
+    .tab-motion {
+
+        transform: none;
+        animation: none !important;
+
+    }
+
+}
+
+
+/* Mobile archive shell — matching page2.html and page3.html */
+body{display:flex;align-items:center;justify-content:center}
+.phone{position:relative;width:min(100vw,430px);height:min(100dvh,932px);background:#000;overflow:hidden;isolation:isolate;--tab-width:230px;--tab-height:clamp(240px,45dvh,350px);--tab-spacing:118px;--tab-perspective:650px;--header-height:195px;--stack-lift:45px;--hover-lift:40px}
+@media(min-width:600px){.phone{width:min(390px,44dvh);height:min(844px,96dvh);border-radius:42px;box-shadow:0 0 0 1px #454545,0 0 0 7px #111,0 15px 70px rgba(0,0,0,.6)}}
+.dynamic-island{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:114px;height:32px;background:#080808;border-radius:30px;pointer-events:none;z-index:30000}
+.home-indicator{position:absolute;bottom:9px;left:50%;transform:translateX(-50%);width:132px;height:5px;background:rgba(255,255,255,.92);border-radius:20px;pointer-events:none;z-index:30000}
+.archive-screen{position:absolute;inset:0;width:100%;height:100%;visibility:hidden;pointer-events:none}
+.archive-screen.ready{visibility:visible;pointer-events:auto}
+.archive-header .back-link,.mobile-back{position:absolute;top:57px;left:19px;display:flex;align-items:center;gap:5px;color:var(--pink);font-size:13px;font-weight:500;z-index:300;pointer-events:auto}
+.archive-header .back-link svg,.mobile-back svg{width:10px;height:16px}
+.archive-heading{padding-top:83px}.archive-title{font-size:39px;letter-spacing:-.055em;white-space:nowrap}.phone{container-type:inline-size}.phone .archive-title{font-size:min(39px,10.8cqw)}
+.tab-stack{padding:25px 0 30px}
+.modal-backdrop,.morph-window,.draft-tail{position:absolute}
+.modal-backdrop{background:rgba(0,0,0,.72)}
+.phone .drafts-topbar{height:48px}.phone .drafts-title{font-size:21px}.phone .drafts-back{width:70px;height:30px;font-size:14px}.phone .mail-icon{width:35px;height:26px;right:12px}.phone .drafts-body{padding:17px 18px 19px}.phone .draft-field-row,.phone .full-message{font-size:16px}.phone .full-message{padding:12px 11px}
+[hidden]{display:none!important}
+@media(max-width:375px){.mobile-form h1{font-size:24px}.mobile-drafts{max-width:255px;height:300px}.archive-title{font-size:35px}}
+@media(max-height:700px){.mobile-form h1{font-size:24px;margin-bottom:49px}.mobile-drafts{height:255px}.mobile-send{margin-top:23px}.archive-title{font-size:34px}.phone{--tab-height:clamp(170px,43dvh,280px);--header-height:170px;--stack-lift:20px;--hover-lift:30px}.mobile-drafts .drafts-topbar{height:42px}.mobile-drafts .drafts-body{padding:10px 12px 12px}.mobile-drafts .draft-field-row{height:27px;min-height:27px}.mobile-drafts .draft-recipient-section{margin-bottom:8px}}
+html.installed .phone{width:100vw;height:100dvh;border-radius:0;box-shadow:none}html.installed .dynamic-island,html.installed .home-indicator{display:none}html.installed .mobile-back,html.installed .archive-header .back-link{top:calc(env(safe-area-inset-top) + 17px)}html.installed .archive-heading{padding-top:calc(env(safe-area-inset-top) + 47px)}
+
+</style>
+
+</head>
+
+<body>
+
+<main class="phone" id="phone">
+<section class="archive-screen"
+      id="archiveScreen">
+
+    <header class="archive-header"
+            id="archiveHeader">
+
+        <a class="back-link"
+           href="page1.html">
+
+            <svg viewBox="0 0 16 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+
+                <path d="M12 3L3 12l9 9"/>
+
+            </svg>
+
+            Back
+
+        </a>
+
+        
+
+        <div class="archive-heading">
+
+            <h1 class="archive-title">
+                message archives
+            </h1>
+
+        </div>
+
+    </header>
+
+    <section class="archive-scroll"
+             id="archiveScroll"
+             aria-label="Archived messages">
+
+        <div class="tab-stack"
+             id="tabStack">
+        </div>
+
+    </section>
+
+    <div class="modal-backdrop"
+         id="modalBackdrop"
+         aria-hidden="true">
+    </div>
+
+    <div class="draft-tail"
+         id="draftTail"
+         aria-hidden="true">
+    </div>
+
+    <section class="morph-window"
+             id="morphWindow"
+             role="dialog"
+             aria-modal="true"
+             aria-label="Archived draft"
+             aria-hidden="true"
+             inert>
+
+        <div class="morph-preview"
+             id="morphPreview"
+             aria-hidden="true">
+        </div>
+
+        <div class="draft-content"
+             id="draftContent">
+
+            <header class="drafts-topbar">
+
+                <button class="drafts-back"
+                        id="draftsBack"
+                        type="button">
+
+                    <svg viewBox="0 0 190 76"
+                         preserveAspectRatio="none"
+                         aria-hidden="true">
+
+                        <defs>
+
+                            <linearGradient id="backGradient"
+                                            x1="0%" y1="0%"
+                                            x2="0%" y2="100%">
+
+                                <stop offset="0%" stop-color="#ed91bd"/>
+                                <stop offset="48%" stop-color="#d86a9f"/>
+                                <stop offset="50%" stop-color="#c04983"/>
+                                <stop offset="100%" stop-color="#a92d68"/>
+
+                            </linearGradient>
+
+                        </defs>
+
+                        <path d="M2 38 L28 3 H175
+                                 Q187 3 187 15
+                                 V61 Q187 73 175 73
+                                 H28 Z"
+                              fill="url(#backGradient)"
+                              stroke="#85234f"
+                              stroke-width="3"/>
+
+                    </svg>
+
+                    Back
+
+                </button>
+
+                <div class="drafts-title">
+                    Drafts
+                </div>
+
+                <span class="mail-icon"
+                      aria-hidden="true">
+
+                    <svg viewBox="0 0 60 42">
+
+                        <defs>
+
+                            <linearGradient id="mailBody"
+                                            x1="0%" y1="0%"
+                                            x2="0%" y2="100%">
+
+                                <stop offset="0%" stop-color="#ed80b6"/>
+                                <stop offset="48%" stop-color="#db599e"/>
+                                <stop offset="100%" stop-color="#b82d75"/>
+
+                            </linearGradient>
+
+                            <linearGradient id="mailFlap"
+                                            x1="0%" y1="0%"
+                                            x2="0%" y2="100%">
+
+                                <stop offset="0%" stop-color="#f29bc6"/>
+                                <stop offset="100%" stop-color="#d74d94"/>
+
+                            </linearGradient>
+
+                            <linearGradient id="mailBottom"
+                                            x1="0%" y1="0%"
+                                            x2="0%" y2="100%">
+
+                                <stop offset="0%" stop-color="#df71aa"/>
+                                <stop offset="100%" stop-color="#c33b82"/>
+
+                            </linearGradient>
+
+                        </defs>
+
+                        <rect x="3" y="6"
+                              width="54" height="34"
+                              rx="4"
+                              fill="#801548"
+                              opacity=".24"/>
+
+                        <rect x="3" y="3"
+                              width="54" height="34"
+                              rx="4"
+                              fill="url(#mailBody)"/>
+
+                        <path d="M4 7L30 24L4 34Z"
+                              fill="#c74088"
+                              opacity=".48"/>
+
+                        <path d="M56 7L30 24L56 34Z"
+                              fill="#b92e75"
+                              opacity=".35"/>
+
+                        <path d="M5 34 L27 17
+                                 Q30 14 33 17 L55 34
+                                 Q55 37 52 37 H8
+                                 Q5 37 5 34Z"
+                              fill="url(#mailBottom)"/>
+
+                        <path d="M5 5 H55 L33 27
+                                 Q30 30 27 27Z"
+                              fill="#96245d"
+                              opacity=".18"/>
+
+                        <path d="M5 4 H55 L33 24
+                                 Q30 27 27 24Z"
+                              fill="url(#mailFlap)"/>
+
+                    </svg>
+
+                </span>
+
+            </header>
+
+            <div class="drafts-body"
+                 id="draftsBody">
+
+                <div class="draft-recipient-section">
+
+                    <div class="draft-field-row">
+
+                        <span class="draft-field-label">
+                            To:
+                        </span>
+
+                        <span class="draft-field-value"
+                              id="fullRecipient">
+                        </span>
+
+                        <span class="draft-field-icon"
+                              aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24">
+
+                                <defs>
+
+                                    <clipPath id="personCircle">
+
+                                        <circle cx="12"
+                                                cy="12"
+                                                r="9.2"/>
+
+                                    </clipPath>
+
+                                </defs>
+
+                                <circle cx="12"
+                                        cy="12"
+                                        r="9.2"
+                                        fill="none"
+                                        stroke="currentColor"
+                                        stroke-width="1.9"/>
+
+                                <circle cx="12"
+                                        cy="9.4"
+                                        r="3.2"
+                                        fill="currentColor"/>
+
+                                <path d="M5.5 21 V18.9
+                                         C5.5 15.8 8.4 14.3 12 14.3
+                                         C15.6 14.3 18.5 15.8 18.5 18.9
+                                         V21Z"
+                                      fill="currentColor"
+                                      clip-path="url(#personCircle)"/>
+
+                            </svg>
+
+                            <svg viewBox="0 0 12 12" fill="none">
+
+                                <path d="M2 4L6 8L10 4"
+                                      stroke="currentColor"
+                                      stroke-width="1.8"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                    <div class="draft-field-row">
+
+                        <span class="draft-field-label">
+                            Place:
+                        </span>
+
+                        <span class="draft-field-value"
+                              id="fullPlace">
+                        </span>
+
+                        <span class="draft-field-icon"
+                              aria-hidden="true">
+
+                            <svg viewBox="0 0 24 24">
+
+                                <path d="M12 22
+                                         C10.5 20.2 4.3 14.7 4.3 10.1
+                                         A7.7 7.7 0 0 1 19.7 10.1
+                                         C19.7 14.7 13.5 20.2 12 22Z"
+                                      fill="currentColor"/>
+
+                                <circle cx="12"
+                                        cy="10"
+                                        r="3.2"
+                                        fill="#cb3b81"/>
+
+                            </svg>
+
+                            <svg viewBox="0 0 12 12" fill="none">
+
+                                <path d="M2 4L6 8L10 4"
+                                      stroke="currentColor"
+                                      stroke-width="1.8"
+                                      stroke-linecap="round"
+                                      stroke-linejoin="round"/>
+
+                            </svg>
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="full-message"
+                     id="fullMessage">
+                </div>
+
+                <div class="full-example-label"
+                     id="fullExampleLabel">
+
+                    fictional example
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+</section>
+
+<div class="dynamic-island"></div><div class="home-indicator"></div>
+</main>
+
+<script>
+
+/* =========================================
+   ELEMENTS
+   ========================================= */
+
+const $ = id => document.getElementById(id);
+
+const archiveScreen = $("archiveScreen");
+const archiveHeader = $("archiveHeader");
+const archiveScroll = $("archiveScroll");
+const tabStack = $("tabStack");
+
+const modalBackdrop = $("modalBackdrop");
+const morphWindow = $("morphWindow");
+const morphPreview = $("morphPreview");
+
+const draftContent = $("draftContent");
+const draftsBody = $("draftsBody");
+const draftsBack = $("draftsBack");
+const draftTail = $("draftTail");
+
+const fullRecipient = $("fullRecipient");
+const fullPlace = $("fullPlace");
+const fullMessage = $("fullMessage");
+const fullExampleLabel = $("fullExampleLabel");
+
+const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+).matches;
+
+/* ORIGINAL PAGE10 CONNECTION */
+
+const STORAGE_KEY =
+    "undergarments-mobile-message-archive-v1";
+
+const ARRIVAL_KEY =
+    "undergarments-mobile-latest-message";
+
+const ARRIVAL_DATA_KEY =
+    "undergarments-mobile-message-arrival";
+
+/* INFINITE ARCHIVE */
+
+const LOOP_COPIES = 5;
+
+const MIDDLE_COPY = Math.floor(
+    LOOP_COPIES / 2
+);
+
+let renderedTabs = [];
+let centralTabs = [];
+
+let loopWidth = 0;
+let loopStart = 0;
+
+let loopReady = false;
+let wrapping = false;
+
+let initializing = true;
+
+let activeTab = null;
+let activeMessage = null;
+
+let modalState = "closed";
+
+let savedScroll = 0;
+
+let arrivalPlaying = false;
+let arrivalTab = null;
+
+let lockedArrivalScroll = 0;
+
+let arrivalFinishTimer = null;
+let arrivalEndHandler = null;
+
+let drag = null;
+let suppressClick = false;
+
+let navigationPending = false;
+
+let resizeTimer = null;
+let resizePending = false;
+
+let flatTabSize = null;
+let printSettings = null;
+
+let firstTabPosition = 0;
+let measuredSpacing = 0;
+
+/* =========================================
+   FAST TEXTURE LOADING
+
+   Uses the image already prefetched
+   by the existing page10.html.
+   ========================================= */
+
+const textureImage = new Image();
+
+let textureReady = false;
+
+const texturePromise = new Promise(resolve => {
+
+    textureImage.onload = () => {
+
+        textureReady = true;
+
+        resolve(true);
+
+    };
+
+    textureImage.onerror = () => {
+
+        textureReady = false;
+
+        console.error(
+            "archive-text.png could not be loaded."
+        );
+
+        resolve(false);
+
+    };
+
+    textureImage.src = "./archive-text.png?v=2";
+
+    if (
+        textureImage.complete &&
+        textureImage.naturalWidth
+    ) {
+
+        textureReady = true;
+
+        resolve(true);
+
+    }
+
+});
+
+/* =========================================
+   ORIGINAL ARCHIVE MESSAGES
+   ========================================= */
+
+const examples = [
+
+[
+    "Aidan",
+    "the corner deli on 6th Avenue",
+    `wish you were here. nothing particularly exciting happened today, i just wanted to tell you about it. i bought the same thing we always used to get from the deli and walked home without calling anyone. i think what i miss the most is having somebody who wanted to hear about all the insignificant parts of my day.`
+],
+
+[
+    "Morris",
+    "Amsterdam",
+    `I think we met at the wrong time. Or maybe that's just something I tell myself because it's easier than accepting that we weren't right for each other. There was so much I wanted to know about you, and I still feel like I only got to know the version of you that you were comfortable letting me see.`
+],
+
+[
+    "Guillem",
+    "the passenger seat of your car",
+    `still waiting for you to send me that song. i tried looking for it myself but all i remember is you turning up the volume and telling me to stop talking because your favorite part was coming up. i would probably recognize it in two seconds if i ever heard it again.`
+],
+
+[
+    "Sewon",
+    "Seoul",
+    `I miss how easy it was to exist around you. We didn't always have to be doing something or talking about something important. Sometimes we would just sit next to each other looking at our phones for hours. I didn't realize how rare that kind of comfort was until I started looking for it in other people.`
+],
+
+[
+    "Audrey",
+    "the bathroom stall in the basement",
+    `girl i have SO much to tell you. i still think about us hiding in that bathroom and complaining about absolutely everyone upstairs. i hate that we let one stupid argument turn into months of not speaking. i miss having you on my side.`
+],
+
+[
+    "Judy",
+    "the back of the classroom",
+    `I don't know if I ever properly thanked you for being my friend. You made me feel included even when I was convinced everybody secretly found me annoying. I still remember you moving your bag off the chair next to you before I even asked if I could sit there. It probably meant nothing to you, but I remember it so clearly.`
+],
+
+[
+    "Amber",
+    "your kitchen",
+    `hope ur cat is doing well. you too ig`
+],
+
+[
+    "Colby",
+    "New York City",
+    `you made me feel so wanted and then somehow made me feel stupid for wanting you back. i was doing perfectly fine before i met you. i don't understand why you put so much effort into getting to know me if you were going to disappear the second i started letting you in.`
+],
+
+[
+    "Christopher",
+    "London",
+    `I hope you're happy. I genuinely do. I just wish I didn't have to hear about it from someone else. It's such a strange feeling to be a stranger to somebody who once told you things they had never told another person.`
+],
+
+[
+    "Alex",
+    "the 14th Street subway platform",
+    `saw someone wearing your jacket on the train this morning. immediately got annoyed at myself for looking twice. i really thought i was past all of this lol`
+],
+
+[
+    "Jason",
+    "outside the club",
+    `genuinely what the fuck was that. you kissed me goodbye, told me to let you know when i got home, and then never replied. i don't even need an apology at this point. i would just love to know what was going through your head.`
+],
+
+[
+    "Emily",
+    "your bedroom floor",
+    `I miss getting ready together more than I miss going out. Borrowing your makeup, playing the same three songs over and over, sitting on the floor because neither of us had a proper mirror. Half the time the actual night wasn't even that good. Being with you beforehand was always the best part.`
+],
+
+[
+    "Angelina",
+    "Rome",
+    `You looked so beautiful that morning. I remember you sitting by the window complaining that your coffee was cold and that you didn't have anything decent to wear. I wanted to tell you that you looked perfect to me. I didn't, because I thought there would be a hundred more mornings like that.`
+],
+
+[
+    "Jamie",
+    "the coffee shop across from your apartment",
+    `can we just get coffee and pretend nothing happened for twenty minutes? i don't want to have a huge conversation about us. i don't want to fix anything. i just want to sit across from you and laugh at something stupid again.`
+],
+
+[
+    "Joy",
+    "our old school cafeteria",
+    `i hate that growing up means having to schedule a phone call three weeks in advance just to talk for twenty minutes. i miss seeing you every day and knowing absolutely everything that was going on in your life. i didn't think we'd ever become the kind of friends who only speak on birthdays.`
+],
+
+[
+    "Michelle",
+    "the second drawer in my room",
+    `girl i still have your earrings and that black top you lent me in september. keep meaning to give them back but then we'd actually have to see each other and idk if either of us is ready for that conversation lol`
+],
+
+[
+    "Chloe",
+    "Melbourne",
+    `miss our little gossip sessions :( nobody else understands how serious it is when i say i have a ten minute story and then proceed to talk for forty five minutes`
+],
+
+[
+    "Troy",
+    "the rooftop",
+    `I think you knew how much I liked you. That's what hurts. I would've been fine with you not feeling the same way if you had just let me know. Instead I kept convincing myself that the little things you did meant something bigger. I still feel a little stupid thinking about it.`
+],
+
+[
+    "Kaila",
+    "Copenhagen",
+    `I was so scared when I first moved here. Everyone seemed to know where they belonged and I felt like I was constantly getting in the way. You invited me to dinner without making it a big deal. I don't think you realize how much that one invitation changed my entire experience of this city.`
+],
+
+[
+    "Landon",
+    "the foot of your bed",
+    `I don't regret meeting you. I regret how much of myself I lost trying to keep you. I started changing little things about myself because I thought that if I became easier to love, you would eventually love me the way I needed you to. I wish somebody had told me that I didn't have to earn it.`
+],
+
+[
+    "Oliver",
+    "that pizza place near campus",
+    `u still owe me 20 bucks btw. don't think i forgot`
+],
+
+[
+    "Julian",
+    "the pub on the corner",
+    `miss u mate. pint soon? feels like we haven't properly spoken in years.`
+],
+
+[
+    "Milo",
+    "the airport departure gate",
+    `I kept looking back when I was walking through security. I knew you had already left, but for some reason I kept hoping you would still be standing there. I don't think either of us understood that we were saying goodbye for good. I would've hugged you a little longer if I had known.`
+],
+
+[
+    "Theo",
+    "the left side of my bed",
+    `I miss sleeping next to somebody who knew me. Not having to explain why I was quiet or why certain things upset me. Being able to turn around in the middle of the night and know somebody was there. I still sleep on the same side of the bed. I don't know why I leave so much space.`
+],
+
+[
+    "Noah",
+    "your living room couch",
+    `i miss being ugly and comfortable around you. eating in bed and falling asleep halfway through a movie and waking up with my face looking insane. i didn't feel like i had to be particularly interesting or pretty for you to want me around. i haven't felt that comfortable with anyone since.`
+],
+
+[
+    "Sophie",
+    "Paris",
+    `I don't want you back. I just want to stop comparing everyone to you. It's unfair to the people I'm meeting now because they're not doing anything wrong. They're just not you. I don't know how much longer I can keep using a relationship that ended two years ago as the standard for everything else.`
+],
+
+[
+    "Hannah",
+    "the staircase between our apartments",
+    `We were such good friends before we tried to be anything else. Sometimes I wish we had never kissed because I think we would still be in each other's lives. I hate that trying to love you in a different way meant losing all the other ways I loved you.`
+],
+
+[
+    "Yuna",
+    "the photobooth in Hongdae",
+    `still have the pictures from that night. we look absolutely ridiculous in every single one of them. i wish i could show you all the photos i've taken since then and hear everything you've been up to.`
+],
+
+[
+    "Daniel",
+    "the laundromat downstairs",
+    `sometimes i open our conversation just to see when we last spoke. it's been almost a year and i still know exactly where the last message is. do you ever go back and read it too?`
+],
+
+[
+    "Emma",
+    "your first apartment",
+    `I hope you got the job. I remember sitting on your floor listening to you practice for the interview over and over again. You were convinced you weren't qualified enough. I wish I had told you how proud of you I was before I left.`
+],
+
+[
+    "Leo",
+    "Tokyo",
+    `I don't remember what your voice sounds like anymore and that scares me a little. I have pictures of you, and I remember the things you used to say, but I can't hear you saying them. I didn't realize how many little parts of a person disappear when you stop seeing them.`
+],
+
+[
+    "Sarah",
+    "the bathroom mirror at your birthday party",
+    `I hate that the last thing I said to you was that I didn't care. I cared so much that I couldn't even have a normal conversation without getting defensive. You were my best friend and I let my own pride convince me that apologizing meant losing. I wish I could take that night back.`
+],
+
+[
+    "Max",
+    "Berlin",
+    `I knew it was over when I stopped wanting to explain myself to you. There was a time when being misunderstood by you would ruin my entire day. Towards the end I would just let you think whatever you wanted because I didn't have it in me to keep trying. That scared me more than any of our arguments.`
+],
+
+[
+    "Lucas",
+    "the bench by the river",
+    `I liked you. It really wasn't that complicated. I wish we hadn't spent so much time trying to work out who cared less. I would've happily been the one who cared more if I'd known we were going to end up here anyway.`
+],
+
+[
+    "Ben",
+    "the parking lot behind your building",
+    `you could've just told me you didn't love me anymore. instead you let me spend months trying to figure out what i was doing wrong. i would've respected you so much more if you had just been honest.`
+],
+
+[
+    "Mia",
+    "the fitting room",
+    `thank you for making me feel beautiful when i couldn't stand looking at myself. you probably don't even remember half the things you said to me but i do. i think about them on days when being in my own skin feels particularly difficult.`
+],
+
+[
+    "Ella",
+    "Stockholm",
+    `I think we would have been great friends if we met now. We were both so insecure back then and I think we mistook a lot of things for personal attacks when we were really just trying to figure ourselves out. I hope you know I don't hold any of it against you anymore.`
+],
+
+[
+    "Sam",
+    "the hallway outside your door",
+    `sorry for making everything so fucking difficult. i really didn't know how to let somebody care about me without constantly trying to find a reason why they shouldn't. i wish you hadn't been the person who had to deal with that.`
+],
+
+[
+    "Nina",
+    "the last train home",
+    `I wanted you to kiss me. Just in case that wasn't obvious. I was trying so hard to act like I was perfectly fine with saying goodbye, but I kept hoping you would turn around before you got on the train.`
+],
+
+[
+    "Sebastian",
+    "the restaurant with the blue chairs",
+    `you said we'd talk about it in the morning and we never did. i waited the entire next day for you to bring it up because i didn't want to be the one asking again. i think some part of me is still waiting for that conversation.`
+],
+
+[
+    "Felix",
+    "the bike lane near the canal",
+    `I remember you laughing at how terrible I was at riding a bike. I fell off twice and you refused to let me walk the rest of the way home. I'm actually pretty good now. I wish you were around to make fun of me for something else.`
+],
+
+[
+    "Luca",
+    "the bakery on your street",
+    `I walked past the bakery where we used to buy breakfast. There was a couple standing outside arguing about which pastry to get and it reminded me so much of us. I stood there smiling for no reason. I hope you're somewhere having a really good morning.`
+],
+
+[
+    "Isabella",
+    "the hotel room in Florence",
+    `I wish I had taken more pictures of us doing ordinary things. I have hundreds of photos of buildings and restaurants and almost none of you. I'd give anything to have a picture of you sitting on the edge of the bed trying to decide what to wear.`
+],
+
+[
+    "Natalie",
+    "the dance floor",
+    `we need another night out pls. i found the videos from last summer and i'm crying at how unnecessarily dramatic we were over absolutely nothing.`
+],
+
+[
+    "Charlie",
+    "the balcony at 3am",
+    `I don't think you understood how lonely I felt even when we were together. I wanted you to notice when something was wrong without me having to announce it every single time. And I know that's unfair because you couldn't read my mind. But I spent so long trying to understand you that I started wondering what it would feel like if somebody made that same effort for me.`
+],
+
+[
+    "Ethan",
+    "the corner deli on 6th Avenue",
+    `I still order the sandwich you made me try even though I told you it was disgusting the first time. You were right. There. I said it.`
+],
+
+[
+    "Hana",
+    "the library window seat",
+    `I wish I had spoken to you more. We sat next to each other almost every day for an entire semester and somehow I never got to know anything about you besides what you studied and how you liked your coffee. I still look for you whenever I walk past that window.`
+],
+
+[
+    "Gabriel",
+    "Lisbon",
+    `I thought being far away would make it easier to forget you. Instead I started collecting things I wanted to tell you about when I got back, as if you were still going to be there waiting to hear them. I don't know when I'm supposed to stop doing that.`
+],
+
+[
+    "Sienna",
+    "the bathroom stall in the basement",
+    `thank you for sitting with me that night. i know you barely knew me and you could've gone back upstairs to your friends but you stayed until i stopped crying. i wish i had asked for your number. i hope somebody has done the same for you.`
+],
+
+[
+    "Adrian",
+    "the grocery store parking lot",
+    `Sometimes I wish we could have one completely ordinary conversation. Not about the breakup or what happened or who hurt who. I just want to ask if you ever figured out how to make that pasta without burning the garlic.`
+],
+
+[
+    "Leah",
+    "your childhood bedroom",
+    `I think the saddest thing is knowing that there are versions of you I will never get to meet. I knew you when you were terrified of leaving home and when you didn't know what you wanted to do with your life. I wonder what kind of person you've become. I wish I could know you now without having to go through everything we did.`
+],
+
+[
+    "Dylan",
+    "Los Angeles",
+    `i saw the movie you told me to watch. it was actually really good. would've been better if you were sitting next to me giving me spoilers every five minutes though`
+],
+
+[
+    "Celine",
+    "the table beside the window",
+    `I think you were the first person who made me feel like what I had to say was worth listening to. I remember apologizing for talking too much and you looking genuinely confused about why I was apologizing. I don't think you know how much that meant to me.`
+],
+
+[
+    "Nicolas",
+    "the elevator on the fourth floor",
+    `I wish we had gotten stuck in that elevator for a little longer. I was looking for an excuse to keep talking to you and I think that was probably the last chance I had.`
+],
+
+[
+    "Amelia",
+    "my mother's kitchen",
+    `I still make your soup whenever I feel sick. I know I complained about it when I was younger, but now I find myself buying the same ingredients and trying to remember exactly how you made it. I wish I could call you and ask whether I'm doing it right.`
+],
+
+[
+    "Oscar",
+    "the backseat of the taxi",
+    `I was going to tell you I loved you that night. I had the whole thing planned in my head and then you fell asleep on my shoulder. I didn't want to wake you up. Somehow I never found another moment that felt right.`
+],
+
+[
+    "Ruby",
+    "the smoking area behind the bar",
+    `i hope you're not still making yourself smaller around people who don't deserve you. you were the funniest person in every room and somehow you always ended up apologizing for being too loud. please don't do that anymore.`
+],
+
+[
+    "Vincent",
+    "the apartment with the broken heater",
+    `We had absolutely nothing figured out. We were freezing all the time, eating whatever we could afford and pretending we weren't worried about money. I think those were some of the happiest months of my life. I wish I had been less preoccupied with getting somewhere else.`
+],
+
+[
+    "Iris",
+    "the beach after everyone left",
+    `I wonder if you knew that I was in love with you. I spent so long convincing myself that everybody felt that way about their best friend. I don't need anything to happen now. I just wish I had been brave enough to admit it to myself sooner.`
+],
+
+[
+    "Nathan",
+    "the emergency room waiting area",
+    `You stayed even after I told you that you could go home. You bought me water and kept showing me stupid videos until I stopped shaking. I don't think I ever told you that I had been expecting to go through that entire night alone. Thank you.`
+],
+
+[
+    "Clara",
+    "the old record store",
+    `they finally had that album you were looking for. almost bought it for you out of habit.`
+],
+
+[
+    "Jasper",
+    "the Brooklyn Bridge at night",
+    `I think I knew that nothing was going to happen between us. I just liked being around you so much that I didn't particularly care. I would've walked another ten miles if it meant I didn't have to say goodbye yet.`
+],
+
+[
+    "Maya",
+    "the bathroom mirror in my dorm",
+    `I used to wonder why you liked me so much when I couldn't find a single thing I liked about myself. Looking back, I wish I had been able to receive your love instead of spending all my time questioning it. You deserved to be believed.`
+],
+
+[
+    "Leon",
+    "the empty swimming pool",
+    `do you remember how cold it was that night? we sat there for hours pretending neither of us was tired. i can't remember what we talked about anymore but i remember not wanting to leave.`
+],
+
+[
+    "Vivian",
+    "the arrivals terminal at JFK",
+    `I still remember how excited I was to see you. I spent the entire flight thinking about what we were going to do together and how good it would feel to finally be in the same place again. I wish I could remember that feeling without immediately thinking about how everything ended.`
+],
+
+[
+    "Asher",
+    "somewhere between your place and mine",
+    `I don't know what I would say if I saw you again. There are things I've been wanting to tell you for years and somehow none of them feel important anymore. I think I would just want to look at you for a little while and see if being around you still feels the same.`
+]
+
+].map((entry,index) => ({
+
+    id: "example-" + (index + 1),
+
+    recipient: entry[0],
+
+    place: entry[1],
+
+    message: entry[2],
+
+    example: true
+
+}));
+
+/* ORIGINAL MESSAGE ORDER */
+
+function mixExamples(entries) {
+
+    return [...entries].sort((a,b) => {
+
+        const aNumber =
+            Number(a.id.split("-")[1]);
+
+        const bNumber =
+            Number(b.id.split("-")[1]);
+
+        return (
+            (aNumber * 29) % 67
+        ) - (
+            (bNumber * 29) % 67
+        );
+
+    });
+
+}
+
+/* =========================================
+   READ SUBMITTED MESSAGE FROM PAGE10
+   ========================================= */
+
+function getArrivalId() {
+
+    const url = new URL(
+        window.location.href
+    );
+
+    const urlArrival =
+        url.searchParams.get("arrival");
+
+    if (urlArrival) {
+
+        return String(urlArrival);
+
+    }
+
+    try {
+
+        const raw = sessionStorage.getItem(
+            ARRIVAL_DATA_KEY
+        );
+
+        if (raw) {
+
+            const pending = JSON.parse(raw);
+
+            if (pending && pending.id) {
+
+                return String(pending.id);
+
+            }
+
+        }
+
+    } catch (error) {}
+
+    try {
+
+        const value =
+            sessionStorage.getItem(ARRIVAL_KEY);
+
+        if (!value) return null;
+
+        try {
+
+            const parsed = JSON.parse(value);
+
+            if (
+                parsed &&
+                typeof parsed === "object" &&
+                parsed.id
+            ) {
+
+                return String(parsed.id);
+
+            }
+
+            if (
+                typeof parsed === "string" ||
+                typeof parsed === "number"
+            ) {
+
+                return String(parsed);
+
+            }
+
+        } catch (error) {}
+
+        return String(value);
+
+    } catch (error) {
+
+        return null;
+
+    }
+
+}
+
+let arrivalId = getArrivalId();
+
+function clearArrivalData() {
+
+    try {
+
+        sessionStorage.removeItem(
+            ARRIVAL_KEY
+        );
+
+        sessionStorage.removeItem(
+            ARRIVAL_DATA_KEY
+        );
+
+    } catch (error) {}
+
+    try {
+
+        const url = new URL(
+            window.location.href
+        );
+
+        url.searchParams.delete("arrival");
+
+        history.replaceState(
+            history.state,
+            "",
+            url.href
+        );
+
+    } catch (error) {}
+
+    arrivalId = null;
+
+}
+
+/* NORMALIZE SUBMISSIONS */
+
+function normalizeSubmission(entry) {
+
+    if (!entry || typeof entry !== "object") {
+
+        return null;
+
+    }
+
+    const recipient =
+        entry.recipient || entry.to;
+
+    const message =
+        entry.message || entry.text;
+
+    const place =
+        entry.place || "somewhere";
+
+    if (
+        typeof recipient !== "string" ||
+        typeof message !== "string" ||
+        typeof place !== "string" ||
+        !recipient.trim() ||
+        !message.trim()
+    ) {
+
+        return null;
+
+    }
+
+    const fallbackId = [
+        recipient,
+        place,
+        message
+    ].join("|");
+
+    let hash = 0;
+
+    for (let i = 0; i < fallbackId.length; i++) {
+
+        hash = ((hash << 5) - hash)
+            + fallbackId.charCodeAt(i);
+
+        hash |= 0;
+
+    }
+
+    return {
+
+        id: String(
+            entry.id || "saved-" + hash
+        ),
+
+        recipient: recipient.trim(),
+
+        place: place.trim(),
+
+        message: message,
+
+        example: false
+
+    };
+
+}
+
+function loadSubmissions() {
+
+    const entries = [];
+
+    const storageKeys = [
+
+        STORAGE_KEY
+
+    ];
+
+    storageKeys.forEach(key => {
+
+        try {
+
+            const saved = JSON.parse(
+                localStorage.getItem(key) || "null"
+            );
+
+            if (Array.isArray(saved)) {
+
+                entries.push(...saved);
+
+            } else if (saved) {
+
+                entries.push(saved);
+
+            }
+
+        } catch (error) {}
+
+    });
+
+    const normalized = entries
+        .map(normalizeSubmission)
+        .filter(Boolean);
+
+    const unique = [];
+
+    const seen = new Map();
+
+    normalized.forEach(entry => {
+
+        const signature = JSON.stringify([
+
+            entry.recipient,
+
+            entry.place,
+
+            entry.message
+
+        ]);
+
+        if (seen.has(signature)) {
+
+            const index = seen.get(signature);
+
+            if (entry.id === arrivalId) {
+
+                unique[index] = entry;
+
+            }
+
+            return;
+
+        }
+
+        seen.set(
+            signature,
+            unique.length
+        );
+
+        unique.push(entry);
+
+    });
+
+    return unique;
+
+}
+
+/* INSERT NEW MESSAGE IN THE CENTER */
+
+function buildArchive() {
+
+    const mixed = mixExamples(examples);
+
+    const submissions = loadSubmissions();
+
+    const incoming = submissions.find(
+
+        entry => entry.id === arrivalId
+
+    );
+
+    const middle = Math.floor(
+        mixed.length / 2
+    );
+
+    const existing = [
+
+        ...mixed.slice(0,middle),
+
+        ...submissions.filter(
+
+            entry => entry.id !== arrivalId
+
+        ),
+
+        ...mixed.slice(middle)
+
+    ];
+
+    if (incoming) {
+
+        existing.splice(
+
+            Math.floor(existing.length / 2),
+
+            0,
+
+            incoming
+
+        );
+
+    }
+
+    return existing;
+
+}
+
+let archiveMessages = buildArchive();
+
+/* =========================================
+   ORIGINAL TYPOGRAPHY SETTINGS
+   ========================================= */
+
+function getPrintSettings() {
+
+    const vw = document.getElementById("phone").clientWidth;
+    const vh = document.getElementById("phone").clientHeight;
+
+    let settings = {
+
+        paddingX: 20,
+        paddingTop: 35,
+        paddingBottom: 20,
+
+        recipientSize: 19,
+        locationSize: 16,
+        messageSize: 15,
+
+        recipientLineHeight: 24.7,
+        locationLineHeight: 20,
+        locationHeight: 40,
+
+        locationGap: 7,
+        messageGap: 12,
+
+        messageLineHeight: 22.5,
+
+        crossX: 12,
+        crossY: 10,
+        crossSize: 12
+
+    };
+
+    if (vw > 680 && vw <= 1000) {
+
+        settings.recipientSize = 18;
+        settings.locationSize = 15;
+        settings.messageSize = 14;
+
+        settings.recipientLineHeight = 23.4;
+        settings.messageLineHeight = 21;
+
+    }
+
+    if (vw <= 680) {
+
+        settings.paddingX = 15;
+        settings.paddingTop = 29;
+        settings.paddingBottom = 15;
+
+        settings.recipientSize = 16;
+        settings.locationSize = 14;
+        settings.messageSize = 13;
+
+        settings.recipientLineHeight = 20.8;
+        settings.locationLineHeight = 18;
+        settings.locationHeight = 36;
+
+        settings.locationGap = 6;
+        settings.messageGap = 10;
+
+        settings.messageLineHeight = 18.85;
+
+        settings.crossX = 9;
+        settings.crossY = 9;
+        settings.crossSize = 10;
+
+    }
+
+    if (vh <= 650) {
+
+        settings.paddingTop = 26;
+
+        settings.messageGap = 10;
+        settings.messageSize = 13;
+
+        settings.messageLineHeight = 19.5;
+
+    }
+
+    return settings;
+
+}
+
+/* ORIGINAL IMAGE CROP */
+
+function drawCoverImage(ctx,image,width,height) {
+
+    if (
+        !image.naturalWidth ||
+        !image.naturalHeight
+    ) return;
+
+    const scale = Math.max(
+
+        width / image.naturalWidth,
+
+        height / image.naturalHeight
+
+    );
+
+    const drawWidth =
+        image.naturalWidth * scale;
+
+    const drawHeight =
+        image.naturalHeight * scale;
+
+    ctx.drawImage(
+
+        image,
+
+        (width - drawWidth) / 2,
+
+        (height - drawHeight) / 2,
+
+        drawWidth,
+
+        drawHeight
+
+    );
+
+}
+
+/* NATURAL TEXT WRAPPING */
+
+function wrapText(ctx,text,maxWidth) {
+
+    const lines = [];
+
+    const paragraphs =
+        String(text).split("\n");
+
+    paragraphs.forEach(paragraph => {
+
+        if (!paragraph.length) {
+
+            lines.push("");
+
+            return;
+
+        }
+
+        const words =
+            paragraph.split(/\s+/);
+
+        let line = "";
+
+        words.forEach(word => {
+
+            const candidate = line
+
+                ? line + " " + word
+
+                : word;
+
+            if (
+                ctx.measureText(candidate).width
+                <= maxWidth
+            ) {
+
+                line = candidate;
+
+                return;
+
+            }
+
+            if (line) {
+
+                lines.push(line);
+
+                line = "";
+
+            }
+
+            if (
+                ctx.measureText(word).width
+                <= maxWidth
+            ) {
+
+                line = word;
+
+                return;
+
+            }
+
+            let fragment = "";
+
+            for (const character of word) {
+
+                const next =
+                    fragment + character;
+
+                if (
+                    fragment &&
+                    ctx.measureText(next).width
+                    > maxWidth
+                ) {
+
+                    lines.push(fragment);
+
+                    fragment = character;
+
+                } else {
+
+                    fragment = next;
+
+                }
+
+            }
+
+            line = fragment;
+
+        });
+
+        if (line) {
+
+            lines.push(line);
+
+        }
+
+    });
+
+    return lines;
+
+}
+
+function drawTextLines(
+    ctx,
+    text,
+    x,
+    y,
+    maxWidth,
+    lineHeight,
+    maxLines
+) {
+
+    const lines = wrapText(
+
+        ctx,
+
+        text,
+
+        maxWidth
+
+    );
+
+    const count = Math.min(
+
+        lines.length,
+
+        maxLines
+
+    );
+
+    for (let i = 0; i < count; i++) {
+
+        ctx.fillText(
+
+            lines[i],
+
+            x,
+
+            y + i * lineHeight
+
+        );
+
+    }
+
+}
+
+function fitSingleLine(ctx,text,maxWidth) {
+
+    if (
+        ctx.measureText(text).width
+        <= maxWidth
+    ) {
+
+        return text;
+
+    }
+
+    let fitted = text;
+
+    while (
+        fitted.length &&
+        ctx.measureText(
+            fitted + "…"
+        ).width > maxWidth
+    ) {
+
+        fitted = fitted.slice(0,-1);
+
+    }
+
+    return fitted + "…";
+
+}
+
+/* ORIGINAL LOCATION PIN */
+
+function drawLocationPin(ctx,x,y,size) {
+
+    ctx.save();
+
+    ctx.translate(x,y);
+
+    ctx.scale(
+
+        size / 12,
+
+        size / 16
+
+    );
+
+    ctx.fillStyle = "#0b2119";
+
+    ctx.beginPath();
+
+    ctx.moveTo(6,16);
+
+    ctx.bezierCurveTo(
+        4,13,
+        0,9,
+        0,6
+    );
+
+    ctx.bezierCurveTo(
+        0,-2,
+        12,-2,
+        12,6
+    );
+
+    ctx.bezierCurveTo(
+        12,9,
+        8,13,
+        6,16
+    );
+
+    ctx.closePath();
+
+    ctx.moveTo(8.2,5.5);
+
+    ctx.arc(
+        6,
+        5.5,
+        2.2,
+        0,
+        Math.PI * 2
+    );
+
+    ctx.fill("evenodd");
+
+    ctx.restore();
+
+}
+
+/* =========================================
+   FAST DIRECT CANVAS RENDERING
+
+   No PNG encoding.
+   No data URLs.
+   No waiting for hundreds of images.
+
+   Same original photo, typography,
+   location pin and reflections.
+   ========================================= */
+
+function paintGlassTab(entry,width,height) {
+
+    const settings =
+        printSettings || getPrintSettings();
+
+    const scale = Math.min(
+
+        2,
+
+        Math.max(
+            1.5,
+            window.devicePixelRatio || 1
+        )
+
+    );
+
+    const canvas =
+        document.createElement("canvas");
+
+    canvas.className = "tab-print";
+
+    canvas.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    canvas.width =
+        Math.round(width * scale);
+
+    canvas.height =
+        Math.round(height * scale);
+
+    const ctx =
+        canvas.getContext("2d");
+
+    if (!ctx) return canvas;
+
+    ctx.scale(
+
+        canvas.width / width,
+
+        canvas.height / height
+
+    );
+
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+
+    /* ORIGINAL PHOTOGRAPH */
+
+    if (textureReady) {
+
+        drawCoverImage(
+
+            ctx,
+
+            textureImage,
+
+            width,
+
+            height
+
+        );
+
+    } else {
+
+        ctx.fillStyle = "#151515";
+
+        ctx.fillRect(
+            0,0,width,height
+        );
+
+    }
+
+    const x = settings.paddingX;
+
+    const textWidth =
+        width - settings.paddingX * 2;
+
+    const recipientY =
+        settings.paddingTop;
+
+    const placeY =
+        recipientY
+        + settings.recipientLineHeight
+        + settings.locationGap;
+
+    const messageY =
+        placeY
+        + settings.locationHeight
+        + settings.messageGap;
+
+    const fontFamily =
+        '"Helvetica Neue", Helvetica, Arial, sans-serif';
+
+    ctx.textAlign = "left";
+    ctx.textBaseline = "top";
+    ctx.fillStyle = "#0b2119";
+
+    /* TO: NAME */
+
+    ctx.font =
+        `600 ${settings.recipientSize}px ${fontFamily}`;
+
+    const recipient = fitSingleLine(
+
+        ctx,
+
+        "To: " + entry.recipient,
+
+        textWidth
+
+    );
+
+    ctx.fillText(
+        recipient,
+        x,
+        recipientY
+    );
+
+    /* LOCATION PIN */
+
+    ctx.font =
+        `500 ${settings.locationSize}px ${fontFamily}`;
+
+    const pinSize =
+        settings.locationSize * .72;
+
+    drawLocationPin(
+
+        ctx,
+
+        x,
+
+        placeY + 2,
+
+        pinSize
+
+    );
+
+    drawTextLines(
+
+        ctx,
+
+        entry.place,
+
+        x + pinSize + 7,
+
+        placeY,
+
+        textWidth - pinSize - 7,
+
+        settings.locationLineHeight,
+
+        2
+
+    );
+
+    /* MESSAGE */
+
+    ctx.font =
+        `400 ${settings.messageSize}px ${fontFamily}`;
+
+    const availableHeight = Math.max(
+
+        0,
+
+        height
+        - settings.paddingBottom
+        - messageY
+
+    );
+
+    const maxLines = Math.max(
+
+        0,
+
+        Math.floor(
+            availableHeight
+            / settings.messageLineHeight
+        )
+
+    );
+
+    ctx.save();
+
+    ctx.beginPath();
+
+    ctx.rect(
+
+        x,
+
+        messageY,
+
+        textWidth,
+
+        availableHeight
+
+    );
+
+    ctx.clip();
+
+    drawTextLines(
+
+        ctx,
+
+        entry.message,
+
+        x,
+
+        messageY,
+
+        textWidth,
+
+        settings.messageLineHeight,
+
+        maxLines
+
+    );
+
+    ctx.restore();
+
+    /* ORIGINAL GLASS REFLECTIONS */
+
+    const sideLight =
+        ctx.createLinearGradient(
+            0,0,width,0
+        );
+
+    sideLight.addColorStop(
+        0,
+        "rgba(255,255,255,.29)"
+    );
+
+    sideLight.addColorStop(
+        .0065,
+        "rgba(255,255,255,.13)"
+    );
+
+    sideLight.addColorStop(
+        .02,
+        "rgba(255,255,255,.045)"
+    );
+
+    sideLight.addColorStop(
+        .07,
+        "rgba(255,255,255,0)"
+    );
+
+    sideLight.addColorStop(
+        .88,
+        "rgba(0,0,0,0)"
+    );
+
+    sideLight.addColorStop(
+        1,
+        "rgba(0,0,0,.035)"
+    );
+
+    ctx.fillStyle = sideLight;
+
+    ctx.fillRect(
+        0,0,width,height
+    );
+
+    /* ORIGINAL TOP AND BOTTOM EDGE */
+
+    const edgeLight =
+        ctx.createLinearGradient(
+            0,0,0,height
+        );
+
+    edgeLight.addColorStop(
+        0,
+        "rgba(255,255,255,.18)"
+    );
+
+    edgeLight.addColorStop(
+        .008,
+        "rgba(255,255,255,.055)"
+    );
+
+    edgeLight.addColorStop(
+        .04,
+        "rgba(255,255,255,0)"
+    );
+
+    edgeLight.addColorStop(
+        .96,
+        "rgba(0,0,0,0)"
+    );
+
+    edgeLight.addColorStop(
+        1,
+        "rgba(0,0,0,.07)"
+    );
+
+    ctx.fillStyle = edgeLight;
+
+    ctx.fillRect(
+        0,0,width,height
+    );
+
+    /* ORIGINAL SOFT REFLECTION */
+
+    const reflection =
+        ctx.createLinearGradient(
+            0,0,width,height * .5
+        );
+
+    reflection.addColorStop(
+        0,
+        "rgba(255,255,255,0)"
+    );
+
+    reflection.addColorStop(
+        .16,
+        "rgba(255,255,255,0)"
+    );
+
+    reflection.addColorStop(
+        .30,
+        "rgba(255,255,255,.015)"
+    );
+
+    reflection.addColorStop(
+        .43,
+        "rgba(232,248,245,.039)"
+    );
+
+    reflection.addColorStop(
+        .55,
+        "rgba(255,255,255,.011)"
+    );
+
+    reflection.addColorStop(
+        .70,
+        "rgba(255,255,255,0)"
+    );
+
+    reflection.addColorStop(
+        1,
+        "rgba(255,255,255,0)"
+    );
+
+    ctx.fillStyle = reflection;
+
+    ctx.fillRect(
+        0,0,width,height
+    );
+
+    /* ORIGINAL SMALL SAFARI X */
+
+    const crossX =
+        settings.crossX;
+
+    const crossY =
+        settings.crossY;
+
+    const crossSize =
+        settings.crossSize;
+
+    ctx.strokeStyle =
+        "rgba(15,31,24,.65)";
+
+    ctx.lineWidth = .9;
+    ctx.lineCap = "round";
+
+    ctx.beginPath();
+
+    ctx.moveTo(
+
+        crossX + crossSize * .2,
+
+        crossY + crossSize * .2
+
+    );
+
+    ctx.lineTo(
+
+        crossX + crossSize * .8,
+
+        crossY + crossSize * .8
+
+    );
+
+    ctx.moveTo(
+
+        crossX + crossSize * .8,
+
+        crossY + crossSize * .2
+
+    );
+
+    ctx.lineTo(
+
+        crossX + crossSize * .2,
+
+        crossY + crossSize * .8
+
+    );
+
+    ctx.stroke();
+
+    return canvas;
+
+}
+
+/* MEASURE EXACT TAB DIMENSIONS */
+
+function getFlatTabSize() {
+
+    const measure =
+        document.createElement("div");
+
+    measure.style.position = "absolute";
+    measure.style.visibility = "hidden";
+    measure.style.pointerEvents = "none";
+
+    measure.style.width =
+        "var(--tab-width)";
+
+    measure.style.height =
+        "var(--tab-height)";
+
+    archiveScreen.appendChild(measure);
+
+    const rect =
+        measure.getBoundingClientRect();
+
+    const size = {
+
+        width: rect.width,
+
+        height: rect.height
+
+    };
+
+    measure.remove();
+
+    return size;
+
+}
+
+/* CREATE GLASS SURFACE */
+
+function createSurface(entry,eager = false) {
+
+    const surface =
+        document.createElement("div");
+
+    surface.className = "tab-surface";
+
+    if (eager) {
+
+        if (!flatTabSize) {
+
+            flatTabSize =
+                getFlatTabSize();
+
+        }
+
+        surface.appendChild(
+
+            paintGlassTab(
+
+                entry,
+
+                flatTabSize.width,
+
+                flatTabSize.height
+
+            )
+
+        );
+
+    }
+
+    return surface;
+
+}
+
+/* =========================================
+   OPTIMIZED VISIBLE TAB RENDERING
+
+   The entire infinite loop exists
+   structurally, but only nearby tabs
+   are painted at full resolution.
+   ========================================= */
+
+const paintedTabs = new Set();
+
+let renderFrame = null;
+let bufferFrame = null;
+
+function paintTab(tab) {
+
+    if (!tab || paintedTabs.has(tab)) {
+
+        return;
+
+    }
+
+    const entry = archiveMessages[
+
+        Number(tab.dataset.logicalIndex)
+
+    ];
+
+    if (!entry) return;
+
+    const surface =
+        tab.querySelector(".tab-surface");
+
+    if (!surface) return;
+
+    surface.replaceChildren(
+
+        paintGlassTab(
+
+            entry,
+
+            flatTabSize.width,
+
+            flatTabSize.height
+
+        )
+
+    );
+
+    paintedTabs.add(tab);
+
+}
+
+function getVisibleRange(buffer = 0) {
+
+    if (
+        !renderedTabs.length ||
+        measuredSpacing <= 0
+    ) {
+
+        return {
+            start: 0,
+            end: -1
+        };
+
+    }
+
+    const left =
+        archiveScroll.scrollLeft;
+
+    const right =
+        left + archiveScroll.clientWidth;
+
+    const start = Math.max(
+
+        0,
+
+        Math.floor(
+
+            (
+                left
+                - buffer
+                - flatTabSize.width
+                - firstTabPosition
+            )
+
+            / measuredSpacing
+
+        )
+
+    );
+
+    const end = Math.min(
+
+        renderedTabs.length - 1,
+
+        Math.ceil(
+
+            (
+                right
+                + buffer
+                - firstTabPosition
+            )
+
+            / measuredSpacing
+
+        )
+
+    );
+
+    return {
+        start,
+        end
+    };
+
+}
+
+function paintVisibleTabs(buffer = 0) {
+
+    const range =
+        getVisibleRange(buffer);
+
+    for (
+
+        let i = range.start;
+
+        i <= range.end;
+
+        i++
+
+    ) {
+
+        paintTab(
+            renderedTabs[i]
+        );
+
+    }
+
+}
+
+/*
+   Prepare the next tabs in small
+   batches AFTER the landing finishes.
+*/
+
+function prepareNearbyTabs() {
+
+    bufferFrame = null;
+
+    if (
+        initializing ||
+        arrivalPlaying ||
+        modalState !== "closed"
+    ) {
+
+        return;
+
+    }
+
+    const viewportWidth =
+        archiveScroll.clientWidth;
+
+    const nearby =
+        getVisibleRange(viewportWidth);
+
+    let count = 0;
+    let remaining = false;
+
+    for (
+
+        let i = nearby.start;
+
+        i <= nearby.end;
+
+        i++
+
+    ) {
+
+        const tab = renderedTabs[i];
+
+        if (paintedTabs.has(tab)) {
+
+            continue;
+
+        }
+
+        if (count >= 2) {
+
+            remaining = true;
+
+            break;
+
+        }
+
+        paintTab(tab);
+
+        count++;
+
+    }
+
+    /*
+       Release distant canvases to avoid
+       slowing down Safari over time.
+    */
+
+    const retained =
+        getVisibleRange(viewportWidth * 2.5);
+
+    for (const tab of paintedTabs) {
+
+        const index =
+            Number(tab.dataset.index);
+
+        if (
+
+            index < retained.start ||
+
+            index > retained.end
+
+        ) {
+
+            if (tab === activeTab) continue;
+
+            const canvas =
+                tab.querySelector(".tab-print");
+
+            if (canvas) {
+
+                canvas.width = 1;
+                canvas.height = 1;
+
+                canvas.remove();
+
+            }
+
+            paintedTabs.delete(tab);
+
+        }
+
+    }
+
+    if (remaining) {
+
+        bufferFrame =
+            requestAnimationFrame(
+                prepareNearbyTabs
+            );
+
+    }
+
+}
+
+function scheduleNearbyTabs() {
+
+    if (
+        initializing ||
+        arrivalPlaying ||
+        bufferFrame !== null
+    ) {
+
+        return;
+
+    }
+
+    bufferFrame =
+        requestAnimationFrame(
+            prepareNearbyTabs
+        );
+
+}
+
+function scheduleVisibleRender() {
+
+    if (
+        initializing ||
+        arrivalPlaying ||
+        renderFrame !== null
+    ) {
+
+        return;
+
+    }
+
+    renderFrame =
+        requestAnimationFrame(() => {
+
+            renderFrame = null;
+
+            if (arrivalPlaying) return;
+
+            paintVisibleTabs(
+                measuredSpacing * 2
+            );
+
+            scheduleNearbyTabs();
+
+        });
+
+}
+
+function clearPaintedTabs() {
+
+    for (const tab of paintedTabs) {
+
+        const canvas =
+            tab.querySelector(".tab-print");
+
+        if (canvas) {
+
+            canvas.width = 1;
+            canvas.height = 1;
+
+            canvas.remove();
+
+        }
+
+    }
+
+    paintedTabs.clear();
+
+}
+
+/* CREATE INDIVIDUAL TAB */
+
+function createTab(
+    entry,
+    index,
+    copy,
+    logicalIndex
+) {
+
+    const tab =
+        document.createElement("article");
+
+    tab.className = "message-tab";
+
+    tab.dataset.id = entry.id;
+    tab.dataset.index = index;
+    tab.dataset.copy = copy;
+    tab.dataset.logicalIndex = logicalIndex;
+
+    tab.style.zIndex = index + 1;
+
+    tab.tabIndex =
+
+        copy === MIDDLE_COPY
+
+            ? 0
+
+            : -1;
+
+    tab.setAttribute(
+        "role",
+        "button"
+    );
+
+    tab.setAttribute(
+
+        "aria-label",
+
+        "Read draft to "
+        + entry.recipient
+        + " from "
+        + entry.place
+
+    );
+
+    const motion =
+        document.createElement("div");
+
+    motion.className = "tab-motion";
+
+    motion.appendChild(
+        createSurface(entry)
+    );
+
+    const hitArea =
+        document.createElement("div");
+
+    hitArea.className = "tab-hit-area";
+
+    hitArea.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    tab.appendChild(motion);
+    tab.appendChild(hitArea);
+
+    tab.addEventListener("click",event => {
+
+        if (initializing || arrivalPlaying) return;
+
+        if (suppressClick) return;
+
+        if (modalState !== "closed") return;
+
+        if (
+
+            !event.target.closest(".tab-surface")
+
+            &&
+
+            !event.target.closest(".tab-hit-area")
+
+        ) return;
+
+        openMessage(tab,entry);
+
+    });
+
+    tab.addEventListener("keydown",event => {
+
+        if (initializing || arrivalPlaying) return;
+
+        if (event.target !== tab) return;
+
+        if (
+            event.key === "Enter" ||
+            event.key === " "
+        ) {
+
+            event.preventDefault();
+
+            openMessage(tab,entry);
+
+        }
+
+    });
+
+    tab.addEventListener("pointerleave",() => {
+
+        if (arrivalPlaying) return;
+
+        tab.classList.remove(
+            "arrival-rest"
+        );
+
+    });
+
+    return tab;
+
+}
+
+/* =========================================
+   FAST INFINITE ARCHIVE STRUCTURE
+   ========================================= */
+
+function renderArchive() {
+
+    loopReady = false;
+
+    if (renderFrame !== null) {
+
+        cancelAnimationFrame(renderFrame);
+
+        renderFrame = null;
+
+    }
+
+    if (bufferFrame !== null) {
+
+        cancelAnimationFrame(bufferFrame);
+
+        bufferFrame = null;
+
+    }
+
+    clearPaintedTabs();
+
+    tabStack.replaceChildren();
+
+    renderedTabs = [];
+    centralTabs = [];
+
+    flatTabSize = getFlatTabSize();
+    printSettings = getPrintSettings();
+
+    const fragment =
+        document.createDocumentFragment();
+
+    for (
+
+        let copy = 0;
+
+        copy < LOOP_COPIES;
+
+        copy++
+
+    ) {
+
+        archiveMessages.forEach(
+
+            (entry,logicalIndex) => {
+
+                const index =
+                    renderedTabs.length;
+
+                const tab = createTab(
+
+                    entry,
+
+                    index,
+
+                    copy,
+
+                    logicalIndex
+
+                );
+
+                renderedTabs.push(tab);
+
+                if (copy === MIDDLE_COPY) {
+
+                    centralTabs.push(tab);
+
+                }
+
+                fragment.appendChild(tab);
+
+            }
+
+        );
+
+    }
+
+    tabStack.appendChild(fragment);
+
+    measureLoop();
+
+}
+
+/* ORIGINAL TAB POSITIONS */
+
+function getTabPosition(tab) {
+
+    if (!tab) return 0;
+
+    return (
+
+        tab.getBoundingClientRect().left
+
+        - tabStack.getBoundingClientRect().left
+
+    );
+
+}
+
+function getTabSpacing() {
+
+    return measuredSpacing;
+
+}
+
+function getTabCenter(tab) {
+
+    if (!tab) return 0;
+
+    return (
+
+        getTabPosition(tab)
+
+        + getTabSpacing() / 2
+
+    );
+
+}
+
+function measureLoop() {
+
+    const count =
+        archiveMessages.length;
+
+    if (!count || !centralTabs.length) {
+
+        loopReady = false;
+
+        return;
+
+    }
+
+    firstTabPosition =
+        getTabPosition(renderedTabs[0]);
+
+    measuredSpacing =
+
+        renderedTabs.length >= 2
+
+        ? getTabPosition(renderedTabs[1])
+            - firstTabPosition
+
+        : flatTabSize.width;
+
+    const middleFirst =
+
+        renderedTabs[MIDDLE_COPY * count];
+
+    const nextFirst =
+
+        renderedTabs[(MIDDLE_COPY + 1) * count];
+
+    if (!middleFirst || !nextFirst) {
+
+        loopReady = false;
+
+        return;
+
+    }
+
+    loopStart =
+        getTabPosition(middleFirst);
+
+    loopWidth =
+
+        getTabPosition(nextFirst)
+
+        - getTabPosition(middleFirst);
+
+    loopReady = loopWidth > 0;
+
+}
+
+function positiveModulo(value,divisor) {
+
+    return (
+
+        (value % divisor) + divisor
+
+    ) % divisor;
+
+}
+
+/* INFINITE SCROLL */
+
+function normalizeScrollPosition(position) {
+
+    if (!loopReady || loopWidth <= 0) {
+
+        return position;
+
+    }
+
+    const viewportHalf =
+        archiveScroll.clientWidth / 2;
+
+    const viewportCenter =
+        position + viewportHalf;
+
+    const wrappedCenter =
+
+        loopStart
+
+        + positiveModulo(
+
+            viewportCenter - loopStart,
+
+            loopWidth
+
+        );
+
+    return wrappedCenter - viewportHalf;
+
+}
+
+function wrapScrollIfNeeded() {
+
+    if (arrivalPlaying) {
+
+        if (
+
+            Math.abs(
+
+                archiveScroll.scrollLeft
+
+                - lockedArrivalScroll
+
+            ) > .5
+
+        ) {
+
+            archiveScroll.scrollLeft =
+                lockedArrivalScroll;
+
+        }
+
+        return;
+
+    }
+
+    if (!loopReady || wrapping) return;
+
+    if (modalState !== "closed") return;
+
+    const current =
+        archiveScroll.scrollLeft;
+
+    const viewportCenter =
+
+        current
+
+        + archiveScroll.clientWidth / 2;
+
+    const lowerLimit =
+        loopStart - loopWidth * .75;
+
+    const upperLimit =
+        loopStart + loopWidth * 1.75;
+
+    if (
+
+        viewportCenter >= lowerLimit
+
+        &&
+
+        viewportCenter < upperLimit
+
+    ) return;
+
+    const next =
+        normalizeScrollPosition(current);
+
+    const difference =
+        next - current;
+
+    if (Math.abs(difference) < .5) return;
+
+    wrapping = true;
+
+    archiveScroll.scrollLeft = next;
+
+    if (drag) {
+
+        drag.originalScroll += difference;
+
+    }
+
+    paintVisibleTabs(
+        measuredSpacing * 2
+    );
+
+    wrapping = false;
+
+}
+
+function scrollByContinuous(delta) {
+
+    if (initializing || arrivalPlaying) return;
+
+    if (!loopReady) {
+
+        archiveScroll.scrollLeft += delta;
+
+        return;
+
+    }
+
+    const next =
+        archiveScroll.scrollLeft + delta;
+
+    const viewportCenter =
+
+        next + archiveScroll.clientWidth / 2;
+
+    const lowerLimit =
+        loopStart - loopWidth * .75;
+
+    const upperLimit =
+        loopStart + loopWidth * 1.75;
+
+    if (
+
+        viewportCenter < lowerLimit
+
+        ||
+
+        viewportCenter >= upperLimit
+
+    ) {
+
+        archiveScroll.scrollLeft =
+
+            normalizeScrollPosition(next);
+
+    } else {
+
+        archiveScroll.scrollLeft = next;
+
+    }
+
+    paintVisibleTabs(
+        measuredSpacing
+    );
+
+    scheduleNearbyTabs();
+
+}
+
+archiveScroll.addEventListener(
+
+    "scroll",
+
+    () => {
+
+        wrapScrollIfNeeded();
+
+        scheduleVisibleRender();
+
+    },
+
+    { passive:true }
+
+);
+
+/* FIND CENTER TAB */
+
+function getNearestTab() {
+
+    if (!renderedTabs.length) return null;
+
+    const spacing = getTabSpacing();
+
+    if (spacing <= 0) return centralTabs[0];
+
+    const center =
+
+        archiveScroll.scrollLeft
+
+        + archiveScroll.clientWidth / 2;
+
+    const firstCenter =
+
+        firstTabPosition + spacing / 2;
+
+    const index = Math.max(
+
+        0,
+
+        Math.min(
+
+            renderedTabs.length - 1,
+
+            Math.round(
+
+                (center - firstCenter)
+
+                / spacing
+
+            )
+
+        )
+
+    );
+
+    return renderedTabs[index];
+
+}
+
+function centerTab(tab,smooth = false) {
+
+    if (!tab) return;
+
+    const position =
+
+        getTabCenter(tab)
+
+        - archiveScroll.clientWidth / 2;
+
+    archiveScroll.scrollTo({
+
+        left: position,
+
+        behavior:
+
+            smooth && !reducedMotion
+
+                ? "smooth"
+
+                : "auto"
+
+    });
+
+    if (!smooth) {
+
+        paintVisibleTabs();
+
+    }
+
+}
+
+function centerArchive() {
+
+    if (!centralTabs.length) return;
+
+    centerTab(
+
+        centralTabs[
+
+            Math.floor(centralTabs.length / 2)
+
+        ]
+
+    );
+
+}
+
+function getCentralTabById(id) {
+
+    if (!id) return null;
+
+    return centralTabs.find(
+
+        tab => tab.dataset.id === String(id)
+
+    ) || null;
+
+}
+
+/* =========================================
+   BLOCK ALL INTERACTION DURING ARRIVAL
+   ========================================= */
+
+const arrivalBlockedEvents = [
+
+    "wheel",
+    "touchstart",
+    "touchmove",
+    "pointerdown",
+    "pointermove",
+    "pointerup",
+    "click",
+    "keydown"
+
+];
+
+function blockArrivalInteraction(event) {
+
+    if (
+        !arrivalPlaying &&
+        !initializing
+    ) return;
+
+    if (event.cancelable) {
+
+        event.preventDefault();
+
+    }
+
+    event.stopImmediatePropagation();
+
+}
+
+arrivalBlockedEvents.forEach(type => {
+
+    window.addEventListener(
+
+        type,
+
+        blockArrivalInteraction,
+
+        {
+
+            capture: true,
+
+            passive: false
+
+        }
+
+    );
+
+});
+
+/* =========================================
+   FINISH LANDING
+
+   Unlock scrolling immediately after
+   the animation reaches resting height.
+   ========================================= */
+
+function finishArrival() {
+
+    if (!arrivalPlaying) return;
+
+    clearTimeout(arrivalFinishTimer);
+
+    arrivalFinishTimer = null;
+
+    const incoming = arrivalTab;
+
+    if (incoming) {
+
+        const motion =
+            incoming.querySelector(".tab-motion");
+
+        if (motion && arrivalEndHandler) {
+
+            motion.removeEventListener(
+
+                "animationend",
+
+                arrivalEndHandler
+
+            );
+
+        }
+
+        incoming.classList.add(
+            "arrival-rest"
+        );
+
+        incoming.classList.remove(
+
+            "arriving",
+
+            "settling"
+
+        );
+
+    }
+
+    arrivalEndHandler = null;
+
+    archiveScroll.scrollLeft =
+        lockedArrivalScroll;
+
+    archiveScreen.classList.remove(
+        "arrival-in-progress"
+    );
+
+    archiveScroll.classList.remove(
+        "arrival-locked"
+    );
+
+    archiveScroll.inert = false;
+    archiveHeader.inert = false;
+
+    archiveScroll.scrollLeft =
+        lockedArrivalScroll;
+
+    arrivalPlaying = false;
+    initializing = false;
+    arrivalTab = null;
+
+    /*
+       Prevent the newly landed tab from
+       jumping back up if the mouse is
+       already positioned over it.
+    */
+
+    if (
+        incoming &&
+        !incoming.matches(":hover")
+    ) {
+
+        incoming.classList.remove(
+            "arrival-rest"
+        );
+
+    }
+
+    clearArrivalData();
+
+    if (resizePending) {
+
+        resizePending = false;
+
+        refreshTabPrints();
+
+        measureLoop();
+
+        if (incoming) {
+
+            centerTab(incoming);
+
+        }
+
+    }
+
+    wrapScrollIfNeeded();
+
+    /*
+       The archive is already interactive.
+       Nearby tabs are prepared gradually.
+    */
+
+    scheduleNearbyTabs();
+
+}
+
+/* =========================================
+   SMOOTH DOWNWARD MOTION
+
+   Begins without the previous
+   1.1-second stationary pause.
+   ========================================= */
+
+function beginLanding() {
+
+    if (!arrivalPlaying || !arrivalTab) {
+
+        return;
+
+    }
+
+    const incoming = arrivalTab;
+
+    const motion =
+        incoming.querySelector(".tab-motion");
+
+    arrivalEndHandler = event => {
+
+        if (event.target !== motion) return;
+
+        if (
+            event.animationName
+            !== "smoothArchiveLanding"
+        ) return;
+
+        finishArrival();
+
+    };
+
+    motion.addEventListener(
+
+        "animationend",
+
+        arrivalEndHandler
+
+    );
+
+    incoming.classList.remove(
+
+        "arriving",
+
+        "arrival-rest"
+
+    );
+
+    incoming.classList.add(
+        "settling"
+    );
+
+    /*
+       Fallback in case Safari does not
+       dispatch the animationend event.
+    */
+
+    arrivalFinishTimer = setTimeout(
+
+        finishArrival,
+
+        1500
+
+    );
+
+}
+
+/* =========================================
+   OPTIMIZED ARRIVAL SEQUENCE
+
+   1. Prepare the visible archive.
+   2. Position the new message above it.
+   3. Lock all scrolling.
+   4. Fade in and immediately descend.
+   5. Unlock after settling.
+
+   No image conversion.
+   No waiting for offscreen messages.
+   No prolonged suspended pause.
+   ========================================= */
+
+function playArrival() {
+
+    if (arrivalPlaying) return;
+
+    const incoming =
+        getCentralTabById(arrivalId);
+
+    if (!incoming) {
+
+        centerArchive();
+
+        clearArrivalData();
+
+        initializing = false;
+
+        archiveScreen.classList.add(
+            "ready"
+        );
+
+        scheduleNearbyTabs();
+
+        return;
+
+    }
+
+    centerTab(incoming);
+
+    /*
+       Only prepare the visible tabs
+       and a small adjacent buffer.
+    */
+
+    paintVisibleTabs(
+        measuredSpacing
+    );
+
+    paintTab(incoming);
+
+    if (reducedMotion) {
+
+        initializing = false;
+
+        archiveScreen.classList.add(
+            "ready"
+        );
+
+        clearArrivalData();
+
+        scheduleNearbyTabs();
+
+        return;
+
+    }
+
+    lockedArrivalScroll =
+        archiveScroll.scrollLeft;
+
+    arrivalTab = incoming;
+    arrivalPlaying = true;
+    initializing = false;
+
+    drag = null;
+    suppressClick = false;
+
+    archiveScroll.classList.remove(
+        "dragging"
+    );
+
+    archiveScreen.classList.add(
+        "arrival-in-progress"
+    );
+
+    archiveScroll.classList.add(
+        "arrival-locked"
+    );
+
+    archiveScroll.inert = true;
+    archiveHeader.inert = true;
+
+    archiveScroll.scrollLeft =
+        lockedArrivalScroll;
+
+    /*
+       Keep the lifted tab visible even
+       on shorter mobile screens.
+    */
+
+    const rect =
+        incoming.getBoundingClientRect();
+
+    const lift = Math.min(
+
+        180,
+
+        Math.max(
+
+            0,
+
+            rect.top - archiveScreen.getBoundingClientRect().top - 20
+
+        )
+
+    );
+
+    incoming.style.setProperty(
+
+        "--landing-distance",
+
+        lift + "px"
+
+    );
+
+    incoming.classList.remove(
+
+        "arrival-rest",
+
+        "settling"
+
+    );
+
+    incoming.classList.add(
+        "arriving"
+    );
+
+    /*
+       Apply its exact starting position
+       before the first visible frame.
+    */
+
+    void incoming.offsetWidth;
+
+    /*
+       Reveal the archive immediately.
+       No extra loading screen.
+    */
+
+    archiveScreen.classList.add(
+        "ready"
+    );
+
+    /*
+       Two animation frames establish
+       the raised position, then the
+       landing begins without a timer.
+    */
+
+    requestAnimationFrame(() => {
+
+        requestAnimationFrame(() => {
+
+            if (!arrivalPlaying) return;
+
+            beginLanding();
+
+        });
+
+    });
+
+}
+
+/* =========================================
+   ORIGINAL WHEEL AND TRACKPAD SCROLL
+   ========================================= */
+
+archiveScroll.addEventListener("wheel",event => {
+
+    if (initializing || arrivalPlaying) {
+
+        event.preventDefault();
+
+        return;
+
+    }
+
+    if (event.ctrlKey) return;
+
+    event.preventDefault();
+
+    if (modalState !== "closed") return;
+
+    let delta =
+
+        Math.abs(event.deltaX) > Math.abs(event.deltaY)
+
+            ? event.deltaX
+
+            : event.deltaY;
+
+    if (event.deltaMode === 1) {
+
+        delta *= 20;
+
+    }
+
+    if (event.deltaMode === 2) {
+
+        delta *= archiveScroll.clientWidth;
+
+    }
+
+    scrollByContinuous(delta);
+
+},{ passive:false });
+
+/* ORIGINAL MOUSE DRAGGING */
+
+archiveScroll.addEventListener("pointerdown",event => {
+
+    if (initializing || arrivalPlaying) return;
+
+    if (event.pointerType === "touch") return;
+
+    if (event.button !== 0) return;
+
+    if (modalState !== "closed") return;
+
+    drag = {
+
+        pointerId: event.pointerId,
+
+        startX: event.clientX,
+
+        originalScroll:
+            archiveScroll.scrollLeft,
+
+        moved: false
+
+    };
+
+    suppressClick = false;
+
+});
+
+window.addEventListener("pointermove",event => {
+
+    if (initializing || arrivalPlaying) return;
+
+    if (!drag) return;
+
+    if (drag.pointerId !== event.pointerId) return;
+
+    const difference =
+        event.clientX - drag.startX;
+
+    if (
+
+        !drag.moved
+
+        &&
+
+        Math.abs(difference) < 7
+
+    ) return;
+
+    if (!drag.moved) {
+
+        drag.moved = true;
+
+        archiveScroll.classList.add(
+            "dragging"
+        );
+
+        try {
+
+            archiveScroll.setPointerCapture(
+
+                event.pointerId
+
+            );
+
+        } catch (error) {}
+
+    }
+
+    if (event.cancelable) {
+
+        event.preventDefault();
+
+    }
+
+    let nextPosition =
+        drag.originalScroll - difference;
+
+    if (loopReady) {
+
+        const viewportCenter =
+
+            nextPosition
+
+            + archiveScroll.clientWidth / 2;
+
+        const lowerLimit =
+            loopStart - loopWidth * .75;
+
+        const upperLimit =
+            loopStart + loopWidth * 1.75;
+
+        if (
+
+            viewportCenter < lowerLimit
+
+            ||
+
+            viewportCenter >= upperLimit
+
+        ) {
+
+            const normalized =
+                normalizeScrollPosition(nextPosition);
+
+            drag.originalScroll +=
+                normalized - nextPosition;
+
+            nextPosition = normalized;
+
+        }
+
+    }
+
+    archiveScroll.scrollLeft =
+        nextPosition;
+
+    paintVisibleTabs(
+        measuredSpacing
+    );
+
+    scheduleNearbyTabs();
+
+},{ passive:false });
+
+function finishDrag(event) {
+
+    if (arrivalPlaying) return;
+
+    if (!drag) return;
+
+    if (drag.pointerId !== event.pointerId) return;
+
+    const moved = drag.moved;
+
+    drag = null;
+
+    archiveScroll.classList.remove(
+        "dragging"
+    );
+
+    try {
+
+        if (
+
+            archiveScroll.hasPointerCapture(
+
+                event.pointerId
+
+            )
+
+        ) {
+
+            archiveScroll.releasePointerCapture(
+
+                event.pointerId
+
+            );
+
+        }
+
+    } catch (error) {}
+
+    if (moved) {
+
+        suppressClick = true;
+
+        setTimeout(() => {
+
+            suppressClick = false;
+
+        },120);
+
+    }
+
+    wrapScrollIfNeeded();
+
+    scheduleNearbyTabs();
+
+}
+
+window.addEventListener(
+
+    "pointerup",
+
+    finishDrag
+
+);
+
+window.addEventListener(
+
+    "pointercancel",
+
+    finishDrag
+
+);
+
+/* =========================================
+   ORIGINAL MORPH GEOMETRY
+   ========================================= */
+
+function getTabRect(tab,includeLift = false) {
+
+    const rect =
+        tab.getBoundingClientRect();
+
+    let top = rect.top;
+
+    if (includeLift) {
+
+        const motion =
+            tab.querySelector(".tab-motion");
+
+        if (motion) {
+
+            top =
+                motion.getBoundingClientRect().top;
+
+        }
+
+    }
+
+    return {
+
+        top: top - archiveScreen.getBoundingClientRect().top,
+
+        left: rect.left - archiveScreen.getBoundingClientRect().left,
+
+        width: rect.width,
+
+        height: rect.height
+
+    };
+
+}
+
+function applyRect(rect) {
+
+    morphWindow.style.top =
+        rect.top + "px";
+
+    morphWindow.style.left =
+        rect.left + "px";
+
+    morphWindow.style.width =
+        rect.width + "px";
+
+    morphWindow.style.height =
+        rect.height + "px";
+
+}
+
+function getExpandedRect() {
+
+    const vw = document.getElementById("phone").clientWidth;
+
+    const vh = document.getElementById("phone").clientHeight;
+
+    const width = vw <= 680
+
+        ? Math.min(vw * .84,410)
+
+        : vw <= 1000
+
+            ? Math.min(vw * .49,460)
+
+            : Math.min(vw * .36,460);
+
+    const measure =
+        draftContent.cloneNode(true);
+
+    measure.style.position = "fixed";
+    measure.style.inset = "auto";
+    measure.style.top = "0";
+    measure.style.left = "-10000px";
+    measure.style.width = width + "px";
+    measure.style.height = "auto";
+    measure.style.visibility = "hidden";
+    measure.style.opacity = "0";
+
+    measure.querySelectorAll("[id]")
+
+        .forEach(element => {
+
+            element.removeAttribute("id");
+
+        });
+
+    const body =
+        measure.querySelector(".drafts-body");
+
+    body.style.flex = "none";
+    body.style.overflow = "visible";
+
+    document.getElementById("phone").appendChild(measure);
+
+    const naturalHeight =
+        measure.getBoundingClientRect().height;
+
+    measure.remove();
+
+    const height = Math.min(
+
+        Math.max(225,naturalHeight),
+
+        Math.max(100,vh - 66)
+
+    );
+
+    return {
+
+        width,
+
+        height,
+
+        left: (vw - width) / 2,
+
+        top: (vh - height) / 2
+
+    };
+
+}
+
+function positionTail(rect) {
+
+    draftTail.style.left =
+        rect.left - 10 + "px";
+
+    draftTail.style.top =
+        rect.top + rect.height - 30 + "px";
+
+}
+
+function delay(ms) {
+
+    return new Promise(resolve => {
+
+        setTimeout(
+
+            resolve,
+
+            reducedMotion ? 0 : ms
+
+        );
+
+    });
+
+}
+
+/* ORIGINAL OPEN MESSAGE */
+
+async function openMessage(tab,entry) {
+
+    if (initializing || arrivalPlaying) return;
+
+    if (modalState !== "closed") return;
+
+    paintTab(tab);
+
+    const startRect =
+        getTabRect(tab,true);
+
+    modalState = "opening";
+
+    activeTab = tab;
+    activeMessage = entry;
+
+    savedScroll =
+        archiveScroll.scrollLeft;
+
+    archiveScroll.classList.add(
+        "locked"
+    );
+
+    archiveScroll.inert = true;
+    archiveHeader.inert = true;
+
+    fullRecipient.textContent =
+        entry.recipient;
+
+    fullPlace.textContent =
+        entry.place;
+
+    fullMessage.textContent =
+        entry.message;
+
+    fullExampleLabel.classList.toggle(
+
+        "show",
+
+        entry.example
+
+    );
+
+    draftsBody.scrollTop = 0;
+
+    morphPreview.replaceChildren(
+
+        createSurface(entry,true)
+
+    );
+
+    morphWindow.style.transition = "none";
+
+    morphWindow.classList.remove(
+
+        "expanded",
+
+        "lifted"
+
+    );
+
+    applyRect(startRect);
+
+    morphWindow.classList.add(
+        "visible"
+    );
+
+    activeTab.classList.add(
+        "opening"
+    );
+
+    modalBackdrop.classList.add(
+        "show"
+    );
+
+    morphWindow.inert = false;
+
+    morphWindow.setAttribute(
+
+        "aria-hidden",
+
+        "false"
+
+    );
+
+    void morphWindow.offsetWidth;
+
+    morphWindow.style.transition = "";
+
+    morphWindow.classList.add(
+        "lifted"
+    );
+
+    await delay(250);
+
+    const expandedRect =
+        getExpandedRect();
+
+    applyRect(expandedRect);
+
+    morphWindow.classList.remove(
+        "lifted"
+    );
+
+    morphWindow.classList.add(
+        "expanded"
+    );
+
+    positionTail(expandedRect);
+
+    await delay(650);
+
+    draftTail.classList.add(
+        "show"
+    );
+
+    modalState = "open";
+
+    draftsBack.focus({
+
+        preventScroll:true
+
+    });
+
+}
+
+/* ORIGINAL CLOSE MESSAGE */
+
+async function closeMessage() {
+
+    if (modalState !== "open") return;
+
+    modalState = "closing";
+
+    const previousTab = activeTab;
+
+    draftTail.classList.remove("show");
+
+    archiveScroll.scrollLeft = savedScroll;
+
+    /* Restore the original tab layer immediately */
+
+    previousTab.classList.add("arrival-rest");
+
+    previousTab.classList.remove("opening");
+
+    /* Fade out the centered Drafts window */
+
+    morphWindow.style.transition = "opacity .35s ease";
+
+    morphWindow.style.opacity = "0";
+
+    morphWindow.style.pointerEvents = "none";
+
+    modalBackdrop.classList.remove("show");
+
+    await delay(350);
+
+    morphWindow.classList.remove(
+        "visible",
+        "lifted",
+        "expanded"
+    );
+
+    morphWindow.inert = true;
+
+    morphWindow.setAttribute(
+        "aria-hidden",
+        "true"
+    );
+
+    morphWindow.style.transition = "";
+
+    morphWindow.style.opacity = "";
+
+    morphWindow.style.pointerEvents = "";
+
+    archiveScroll.classList.remove("locked");
+
+    archiveScroll.inert = false;
+
+    archiveHeader.inert = false;
+
+    archiveScroll.scrollLeft = savedScroll;
+
+    activeTab = null;
+
+    activeMessage = null;
+
+    modalState = "closed";
+
+    previousTab.focus({
+        preventScroll: true
+    });
+
+    morphPreview.replaceChildren();
+
+    wrapScrollIfNeeded();
+
+    scheduleNearbyTabs();
+
+}
+
+draftsBack.addEventListener(
+
+    "click",
+
+    closeMessage
+
+);
+
+modalBackdrop.addEventListener(
+
+    "click",
+
+    closeMessage
+
+);
+
+/* ORIGINAL KEYBOARD NAVIGATION */
+
+document.addEventListener("keydown",event => {
+
+    if (initializing || arrivalPlaying) {
+
+        event.preventDefault();
+
+        return;
+
+    }
+
+    if (
+
+        event.key === "Escape"
+
+        &&
+
+        modalState === "open"
+
+    ) {
+
+        event.preventDefault();
+
+        closeMessage();
+
+        return;
+
+    }
+
+    if (
+
+        modalState === "open"
+
+        &&
+
+        event.key === "Tab"
+
+    ) {
+
+        event.preventDefault();
+
+        draftsBack.focus();
+
+        return;
+
+    }
+
+    if (modalState !== "closed") return;
+
+    if (
+
+        event.key === "ArrowRight"
+
+        ||
+
+        event.key === "ArrowLeft"
+
+    ) {
+
+        event.preventDefault();
+
+        const selected =
+            getNearestTab();
+
+        if (!selected) return;
+
+        const currentIndex =
+            Number(selected.dataset.index);
+
+        const direction =
+
+            event.key === "ArrowRight"
+
+                ? 1
+
+                : -1;
+
+        const targetIndex =
+            currentIndex + direction;
+
+        if (
+
+            targetIndex < 0
+
+            ||
+
+            targetIndex >= renderedTabs.length
+
+        ) {
+
+            const logicalIndex =
+                positiveModulo(
+
+                    Number(
+                        selected.dataset.logicalIndex
+                    ) + direction,
+
+                    archiveMessages.length
+
+                );
+
+            centerTab(
+
+                centralTabs[logicalIndex]
+
+            );
+
+        } else {
+
+            paintTab(
+                renderedTabs[targetIndex]
+            );
+
+            centerTab(
+
+                renderedTabs[targetIndex],
+
+                true
+
+            );
+
+        }
+
+    }
+
+});
+
+/* ORIGINAL FADE NAVIGATION */
+
+document.querySelectorAll(
+
+    ".back-link, .send-link"
+
+).forEach(link => {
+
+    link.addEventListener("click",event => {
+
+        if (initializing || arrivalPlaying) {
+
+            event.preventDefault();
+
+            return;
+
+        }
+
+        if (
+
+            event.metaKey ||
+
+            event.ctrlKey ||
+
+            event.shiftKey ||
+
+            event.altKey
+
+        ) return;
+
+        event.preventDefault();
+
+        if (navigationPending) return;
+
+        navigationPending = true;
+
+        archiveScreen.classList.add(
+            "fade-out"
+        );
+
+        setTimeout(() => {
+
+            window.location.href = link.href;
+
+        },reducedMotion ? 0 : 400);
+
+    });
+
+});
+
+/* RESPONSIVE PRINT QUALITY */
+
+function refreshTabPrints() {
+
+    flatTabSize =
+        getFlatTabSize();
+
+    printSettings =
+        getPrintSettings();
+
+    clearPaintedTabs();
+
+    measureLoop();
+
+    paintVisibleTabs(
+        measuredSpacing * 2
+    );
+
+    scheduleNearbyTabs();
+
+}
+
+window.addEventListener("resize",() => {
+
+
+    if (arrivalPlaying || initializing) {
+
+        resizePending = true;
+
+        return;
+
+    }
+
+    clearTimeout(resizeTimer);
+
+    resizeTimer = setTimeout(() => {
+
+        if (arrivalPlaying || initializing) {
+
+            resizePending = true;
+
+            return;
+
+        }
+
+        if (modalState === "open") {
+
+            refreshTabPrints();
+
+            morphPreview.replaceChildren(
+
+                createSurface(activeMessage,true)
+
+            );
+
+            const rect =
+                getExpandedRect();
+
+            applyRect(rect);
+
+            positionTail(rect);
+
+            measureLoop();
+
+            return;
+
+        }
+
+        if (modalState !== "closed") return;
+
+        const selected =
+            getNearestTab();
+
+        const selectedId = selected
+
+            ? selected.dataset.id
+
+            : null;
+
+        refreshTabPrints();
+
+        measureLoop();
+
+        const matchingTab =
+            getCentralTabById(selectedId);
+
+        if (matchingTab) {
+
+            centerTab(matchingTab);
+
+        } else {
+
+            centerArchive();
+
+        }
+
+    },150);
+
+});
+
+/* =========================================
+   FAST INITIAL LOAD
+
+   1. Build lightweight tab structure.
+   2. Use the prefetched texture.
+   3. Render visible tabs only.
+   4. Begin landing immediately.
+   ========================================= */
+
+async function initialize() {
+
+    initializing = true;
+
+    /*
+       Build the structure while the
+       photograph is loading.
+    */
+
+    renderArchive();
+
+    await texturePromise;
+
+    /*
+       No waiting for every tab to
+       become a separate image.
+    */
+
+    measureLoop();
+
+    if (arrivalId) {
+
+        playArrival();
+
+    } else {
+
+        centerArchive();
+
+        paintVisibleTabs(
+            measuredSpacing * 2
+        );
+
+        initializing = false;
+
+        archiveScreen.classList.add(
+            "ready"
+        );
+
+        scheduleNearbyTabs();
+
+    }
+
+    if (
+        resizePending &&
+        !arrivalPlaying
+    ) {
+
+        resizePending = false;
+
+        refreshTabPrints();
+
+    }
+
+}
+
+if (matchMedia("(display-mode: standalone)").matches || navigator.standalone === true) document.documentElement.classList.add("installed");
+try { sessionStorage.setItem("undergarments-mobile-menu", "true"); } catch(e) {}
+initialize();
+
+/* =========================================
+   RESTORE WHEN RETURNING TO ARCHIVE
+   ========================================= */
+
+window.addEventListener("pageshow",event => {
+
+    navigationPending = false;
+
+    archiveScreen.classList.remove(
+        "fade-out"
+    );
+
+    if (!event.persisted) return;
+
+    if (arrivalPlaying || initializing) return;
+
+    if (modalState !== "closed") return;
+
+    const previousTab =
+        getNearestTab();
+
+    const previousId = previousTab
+
+        ? previousTab.dataset.id
+
+        : null;
+
+    arrivalId = getArrivalId();
+
+    archiveMessages = buildArchive();
+
+    initializing = true;
+
+    if (arrivalId) {
+
+        archiveScreen.classList.remove(
+            "ready"
+        );
+
+        renderArchive();
+
+        measureLoop();
+
+        playArrival();
+
+    } else {
+
+        renderArchive();
+
+        const previous =
+            getCentralTabById(previousId);
+
+        if (previous) {
+
+            centerTab(previous);
+
+        } else {
+
+            centerArchive();
+
+        }
+
+        paintVisibleTabs(
+            measuredSpacing * 2
+        );
+
+        initializing = false;
+
+        archiveScreen.classList.add(
+            "ready"
+        );
+
+        scheduleNearbyTabs();
+
+    }
+
+});
+
+/* PREVENT NATIVE IMAGE DRAGGING */
+
+document.addEventListener("dragstart",event => {
+
+    event.preventDefault();
+
+});
+
+
+
+</script>
+</body>
+</html>

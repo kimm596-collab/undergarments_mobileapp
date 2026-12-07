@@ -1,0 +1,2616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+
+<link rel="apple-touch-icon" href="app-icon.png">
+<link rel="manifest" href="manifest.json">
+
+<title>UNDERGARMENTS</title>
+
+<style>
+
+:root {
+    --pink: #e44692;
+    --bubble-pink: #cb3b81;
+    --white: #fff7fb;
+    --motion: cubic-bezier(.22,1,.36,1);
+    --font: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: var(--white);
+    font-family: var(--font);
+    overscroll-behavior: none;
+}
+
+body {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button, input, a {
+    font-family: inherit;
+}
+
+button, a {
+    border: none;
+    background: none;
+    padding: 0;
+    color: inherit;
+    cursor: pointer;
+    text-decoration: none;
+    appearance: none;
+    -webkit-appearance: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+    outline: 1px solid var(--pink);
+    outline-offset: 5px;
+}
+
+[hidden] {
+    display: none !important;
+}
+
+/* PHONE FRAME */
+
+.phone {
+    position: relative;
+    width: min(100vw, 430px);
+    height: min(100dvh, 932px);
+    overflow: hidden;
+    isolation: isolate;
+    background: #000;
+}
+
+.dynamic-island {
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 114px;
+    height: 32px;
+    background: #080808;
+    border-radius: 30px;
+    pointer-events: none;
+    z-index: 100;
+}
+
+.home-indicator {
+    position: absolute;
+    bottom: 9px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 132px;
+    height: 5px;
+    background: rgba(255,255,255,.92);
+    border-radius: 20px;
+    pointer-events: none;
+    z-index: 100;
+}
+
+/* INTRO SCREEN */
+
+.intro-screen {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    background: #000;
+    opacity: 0;
+
+    transition:
+        opacity .65s ease,
+        transform .7s var(--motion);
+}
+
+.intro-screen.ready {
+    opacity: 1;
+}
+
+.intro-screen.leaving {
+    opacity: 0;
+    transform: scale(.98);
+    pointer-events: none;
+}
+
+/* ORIGINAL CONTACT DESIGN */
+
+.chat-header {
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 65px 20px 30px;
+
+    text-align: center;
+}
+
+/* HOT PINK PERSON ICON */
+
+.chat-avatar {
+    position: relative;
+
+    width: 66px;
+    height: 66px;
+
+    flex-shrink: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: var(--pink);
+
+    border-radius: 50%;
+    overflow: hidden;
+
+    z-index: 2;
+}
+
+.chat-avatar svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+
+    fill: #fff;
+}
+
+/* UNDERGARMENTS NAME PILL */
+
+.chat-title {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 158px;
+    height: 43px;
+
+    margin-top: -4px;
+
+    padding: 0 20px;
+
+    border: 1.3px solid #363636;
+    border-radius: 30px;
+
+    background: #000;
+
+    color: #fff;
+
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: -.035em;
+
+    line-height: 1;
+    white-space: nowrap;
+
+    z-index: 1;
+}
+
+/* CONVERSATION */
+
+.conversation {
+    flex: 1;
+    min-height: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    gap: 16px;
+
+    padding: 0 22px 18px;
+
+    overflow-y: auto;
+    overflow-x: hidden;
+
+    scrollbar-width: none;
+    overscroll-behavior: contain;
+
+    -webkit-overflow-scrolling: touch;
+}
+
+.conversation::-webkit-scrollbar {
+    display: none;
+}
+
+.message-row {
+    display: flex;
+    width: 100%;
+    flex-shrink: 0;
+
+    opacity: 0;
+    transform: translateY(7px);
+
+    transition:
+        opacity .35s ease,
+        transform .5s var(--motion);
+}
+
+.message-row.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.message-row.incoming {
+    justify-content: flex-start;
+}
+
+.message-row.outgoing {
+    justify-content: flex-end;
+}
+
+/* MESSAGE BUBBLES */
+
+.message-bubble {
+    position: relative;
+
+    max-width: 85%;
+
+    padding: 11px 15px;
+
+    border-radius: 17px;
+
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+
+    color: var(--white);
+
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.12),
+        inset 0 -1px 1px rgba(0,0,0,.12);
+}
+
+/* INCOMING PINK MESSAGE */
+
+.incoming .message-bubble {
+    background:
+        linear-gradient(
+            180deg,
+            #d34a8d 0%,
+            #cb3b81 42%,
+            #c13679 100%
+        );
+}
+
+.incoming .message-bubble::after {
+    content: "";
+
+    position: absolute;
+
+    bottom: 0;
+    left: -6px;
+
+    width: 15px;
+    height: 15px;
+
+    background: #c13679;
+
+    clip-path:
+        polygon(
+            45% 0,
+            100% 0,
+            100% 70%,
+            0 100%,
+            30% 65%
+        );
+}
+
+/* OUTGOING USER MESSAGE */
+
+.outgoing .message-bubble {
+    background:
+        linear-gradient(
+            180deg,
+            #383838 0%,
+            #2d2d2d 50%,
+            #262626 100%
+        );
+
+    color: #fff;
+}
+
+.outgoing .message-bubble::after {
+    content: "";
+
+    position: absolute;
+
+    bottom: 0;
+    right: -6px;
+
+    width: 15px;
+    height: 15px;
+
+    background: #262626;
+
+    clip-path:
+        polygon(
+            0 0,
+            55% 0,
+            70% 65%,
+            100% 100%,
+            0 70%
+        );
+}
+
+/* PROJECT DESCRIPTION */
+
+.description-row .message-bubble {
+    max-width: 92%;
+
+    font-size: 15px;
+    line-height: 1.5;
+
+    padding: 14px 15px;
+}
+
+/* APP TYPING INDICATOR */
+
+.typing-bubble {
+    position: relative;
+
+    display: flex;
+    align-items: center;
+
+    gap: 6px;
+
+    padding: 13px 16px;
+
+    min-height: 37px;
+
+    background: var(--bubble-pink);
+
+    border-radius: 18px;
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.14);
+}
+
+.typing-bubble::after {
+    content: "";
+
+    position: absolute;
+
+    bottom: 0;
+    left: -5px;
+
+    width: 13px;
+    height: 13px;
+
+    background: var(--bubble-pink);
+
+    clip-path:
+        polygon(
+            45% 0,
+            100% 0,
+            100% 70%,
+            0 100%,
+            30% 65%
+        );
+}
+
+.typing-dot {
+    width: 6px;
+    height: 6px;
+
+    border-radius: 50%;
+
+    background: rgba(255,230,244,.9);
+
+    animation:
+        typingPulse 1.1s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+    animation-delay: .15s;
+}
+
+.typing-dot:nth-child(3) {
+    animation-delay: .3s;
+}
+
+@keyframes typingPulse {
+
+    0%, 60%, 100% {
+        opacity: .4;
+        transform: translateY(0);
+    }
+
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+
+}
+
+/* ========================================
+   MESSAGE COMPOSER
+======================================== */
+
+.composer-area {
+    flex-shrink: 0;
+
+    padding: 12px 19px 35px;
+
+    opacity: 0;
+    transform: translateY(8px);
+
+    transition:
+        opacity .35s ease,
+        transform .5s var(--motion);
+}
+
+.composer-area.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* FINAL MESSAGE — FADE OUT TYPING AREA */
+
+.composer-area.disappearing {
+    opacity: 0 !important;
+
+    transform: translateY(12px) !important;
+
+    pointer-events: none;
+
+    transition:
+        opacity .4s ease,
+        transform .4s var(--motion);
+}
+
+.composer {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.input-wrapper {
+    position: relative;
+
+    flex: 1;
+    min-width: 0;
+}
+
+/* MESSAGE INPUT */
+
+.message-input {
+    display: block;
+
+    width: 100%;
+    height: 43px;
+
+    border: 1px solid #454545;
+    border-radius: 24px;
+
+    padding: 0 16px;
+
+    background:
+        linear-gradient(
+            180deg,
+            #111 0%,
+            #1a1a1a 100%
+        );
+
+    color: #fff;
+    caret-color: var(--pink);
+
+    font-size: 16px;
+
+    outline: none;
+
+    appearance: none;
+    -webkit-appearance: none;
+
+    box-shadow:
+        inset 0 1px 3px rgba(0,0,0,.5);
+
+    transition:
+        border-color .25s ease;
+}
+
+.message-input:focus {
+    border-color: var(--pink);
+}
+
+.message-input:disabled {
+    opacity: 1;
+    -webkit-text-fill-color: #fff;
+}
+
+/* BLINKING PINK CURSOR */
+
+.idle-cursor {
+    position: absolute;
+
+    top: 12px;
+    left: 16px;
+
+    width: 1.5px;
+    height: 19px;
+
+    background: var(--pink);
+
+    border-radius: 1px;
+
+    pointer-events: none;
+
+    display: none;
+}
+
+.input-wrapper.awaiting:not(.has-text):not(:focus-within)
+.idle-cursor {
+
+    display: block;
+
+    animation:
+        cursorBlink 1s steps(1,end) infinite;
+
+}
+
+@keyframes cursorBlink {
+
+    0%, 48% {
+        opacity: 1;
+    }
+
+    49%, 100% {
+        opacity: 0;
+    }
+
+}
+
+/* VINTAGE SEND BUTTON */
+
+.send-button {
+    flex-shrink: 0;
+
+    width: 37px;
+    height: 37px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    border: 1px solid #a52d67;
+    border-radius: 50%;
+
+    background:
+        linear-gradient(
+            180deg,
+            #ed8ab9 0%,
+            #db609c 48%,
+            #c44485 50%,
+            #ac2c6c 100%
+        );
+
+    box-shadow:
+        inset 0 1px 0 rgba(255,255,255,.3),
+        0 2px 4px rgba(0,0,0,.25);
+
+    transition:
+        opacity .2s ease,
+        transform .2s ease;
+}
+
+.send-button svg {
+    width: 19px;
+    height: 19px;
+}
+
+.send-button:disabled {
+    opacity: .45;
+    cursor: default;
+}
+
+.send-button:active:not(:disabled) {
+    transform: scale(.92);
+}
+
+/* ========================================
+   BECOME PART OF IT
+
+   APPEARS AFTER COMPOSER DISAPPEARS
+======================================== */
+
+.participate-area {
+    flex-shrink: 0;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    max-height: 0;
+
+    padding: 0 20px;
+
+    opacity: 0;
+
+    overflow: hidden;
+    pointer-events: none;
+
+    transform: translateY(8px);
+
+    transition:
+        opacity .6s ease,
+        transform .6s var(--motion),
+        max-height .5s var(--motion),
+        padding .5s var(--motion);
+}
+
+.participate-area.visible {
+    max-height: 150px;
+
+    padding: 15px 20px 100px;
+
+    opacity: 1;
+
+    pointer-events: auto;
+
+    transform: translateY(0);
+}
+
+.participate-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+
+    color: var(--pink);
+
+    font-size: 16px;
+    font-weight: 500;
+
+    letter-spacing: -.025em;
+
+    transition:
+        opacity .25s ease,
+        transform .35s var(--motion);
+}
+
+.participate-button svg {
+    width: 21px;
+    height: 15px;
+}
+
+.participate-button:hover {
+    transform: translateX(4px);
+}
+
+.participate-button:active {
+    opacity: .6;
+}
+
+/* ========================================
+   PERSONALIZED ARCHIVE MENU
+======================================== */
+
+.menu-screen {
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    background: #000;
+
+    opacity: 0;
+    visibility: hidden;
+
+    pointer-events: none;
+
+    transform: scale(1.025);
+
+    transition:
+        opacity .7s ease,
+        transform .8s var(--motion),
+        visibility .7s ease;
+}
+
+.menu-screen.visible {
+    opacity: 1;
+    visibility: visible;
+
+    pointer-events: auto;
+
+    transform: scale(1);
+}
+
+.menu-screen.leaving {
+    opacity: 0;
+
+    transform: scale(.98);
+
+    pointer-events: none;
+}
+
+.menu-content {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    padding: 0 20px;
+
+    transform: translateY(-20px);
+}
+
+/* PERSONALIZED WELCOME */
+
+.menu-welcome {
+    color: var(--pink);
+
+    font-size: clamp(24px, 8vw, 36px);
+    font-weight: 600;
+
+    letter-spacing: -.055em;
+
+    text-align: center;
+
+    overflow-wrap: anywhere;
+
+    max-width: 100%;
+
+    opacity: 0;
+    transform: translateY(10px);
+
+    transition:
+        opacity .7s ease,
+        transform .8s var(--motion);
+}
+
+.menu-screen.visible .menu-welcome {
+    opacity: 1;
+
+    transform: translateY(0);
+
+    transition-delay: .15s;
+}
+
+/* IDENTICAL ARCHIVE FOLDERS */
+
+.folder-grid {
+    display: grid;
+
+    grid-template-columns:
+        repeat(2, minmax(0,1fr));
+
+    gap: 20px;
+
+    width: 100%;
+    max-width: 310px;
+
+    margin-top: 48px;
+
+    align-items: start;
+}
+
+.archive-folder {
+    min-width: 0;
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 13px;
+
+    color: var(--pink);
+
+    opacity: 0;
+
+    transform: translateY(13px);
+
+    transition:
+        opacity .7s ease,
+        transform .8s var(--motion);
+}
+
+.menu-screen.visible .archive-folder {
+    opacity: 1;
+
+    transform: translateY(0);
+}
+
+.menu-screen.visible .archive-folder:nth-child(1) {
+    transition-delay: .35s;
+}
+
+.menu-screen.visible .archive-folder:nth-child(2) {
+    transition-delay: .5s;
+}
+
+/* VINTAGE FOLDER ICONS */
+
+.folder-icon {
+    display: block;
+
+    width: 91px;
+    height: 74px;
+
+    flex-shrink: 0;
+
+    overflow: visible;
+
+    transition:
+        transform .4s var(--motion),
+        filter .3s ease;
+}
+
+.archive-folder:hover .folder-icon {
+    transform: translateY(-5px);
+
+    filter: brightness(1.08);
+}
+
+.archive-folder:active .folder-icon {
+    transform: scale(.93);
+}
+
+/* SAME LABEL SIZE FOR BOTH FOLDERS */
+
+.folder-label {
+    display: block;
+
+    width: 100%;
+
+    color: var(--pink);
+
+    font-family: var(--font);
+
+    font-size: 14px;
+    font-weight: 400;
+
+    line-height: 20px;
+
+    letter-spacing: -.025em;
+
+    text-align: center;
+
+    white-space: nowrap;
+}
+
+/* DESKTOP PHONE PREVIEW */
+
+@media (min-width: 600px) {
+
+    .phone {
+        width: min(390px, 44dvh);
+        height: min(844px, 96dvh);
+
+        border-radius: 42px;
+
+        box-shadow:
+            0 0 0 1px #454545,
+            0 0 0 7px #111,
+            0 15px 70px rgba(0,0,0,.6);
+    }
+
+}
+
+/* SMALLER PHONES */
+
+@media (max-width: 375px) {
+
+    .chat-header {
+        padding-top: 60px;
+        padding-bottom: 26px;
+    }
+
+    .chat-avatar {
+        width: 60px;
+        height: 60px;
+    }
+
+    .chat-title {
+        min-width: 150px;
+        height: 39px;
+
+        font-size: 16px;
+    }
+
+    .conversation {
+        padding-left: 18px;
+        padding-right: 18px;
+
+        gap: 13px;
+    }
+
+    .message-bubble {
+        font-size: 15px;
+    }
+
+    .description-row .message-bubble {
+        font-size: 14px;
+    }
+
+    .folder-icon {
+        width: 80px;
+        height: 65px;
+    }
+
+    .folder-grid {
+        gap: 12px;
+    }
+
+}
+
+/* SHORTER SCREENS */
+
+@media (max-height: 700px) {
+
+    .chat-header {
+        padding-top: 53px;
+        padding-bottom: 20px;
+    }
+
+    .chat-avatar {
+        width: 54px;
+        height: 54px;
+    }
+
+    .chat-title {
+        height: 36px;
+        font-size: 15px;
+    }
+
+    .conversation {
+        gap: 12px;
+
+        padding-bottom: 10px;
+    }
+
+    .message-bubble {
+        padding: 10px 13px;
+    }
+
+    .description-row .message-bubble {
+        font-size: 14px;
+        line-height: 1.4;
+    }
+
+    .folder-grid {
+        margin-top: 40px;
+    }
+
+    .participate-area.visible {
+        max-height: 110px;
+
+        padding-bottom: 65px;
+    }
+
+}
+
+/* REAL INSTALLED MOBILE APP */
+
+html.installed .phone {
+    width: 100vw;
+    height: 100dvh;
+
+    max-width: none;
+    max-height: none;
+
+    border-radius: 0;
+    box-shadow: none;
+}
+
+html.installed .dynamic-island,
+html.installed .home-indicator {
+    display: none;
+}
+
+html.installed .chat-header {
+    padding-top:
+        calc(env(safe-area-inset-top) + 18px);
+}
+
+html.installed .composer-area {
+    padding-bottom:
+        calc(env(safe-area-inset-bottom) + 15px);
+}
+
+html.installed .participate-area.visible {
+    padding-bottom:
+        calc(env(safe-area-inset-bottom) + 65px);
+}
+
+html.installed .menu-screen {
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* MOBILE KEYBOARD */
+
+.phone.keyboard-open .chat-header {
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.phone.keyboard-open .chat-avatar {
+    width: 38px;
+    height: 38px;
+}
+
+.phone.keyboard-open .chat-title {
+    height: 29px;
+    min-width: 130px;
+
+    font-size: 13px;
+}
+
+.phone.keyboard-open .dynamic-island,
+.phone.keyboard-open .home-indicator {
+    display: none;
+}
+
+.phone.keyboard-open .composer-area {
+    padding-bottom: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+    }
+
+    .idle-cursor {
+        animation: none !important;
+        opacity: 1;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- SHARED VINTAGE FOLDER DESIGN -->
+
+<svg width="0"
+     height="0"
+     style="position:absolute"
+     aria-hidden="true">
+
+    <defs>
+
+        <linearGradient
+            id="folderBack"
+            x1="0" y1="0"
+            x2="0" y2="1">
+
+            <stop offset="0%"
+                  stop-color="#b43c78"/>
+
+            <stop offset="100%"
+                  stop-color="#8e1953"/>
+
+        </linearGradient>
+
+        <linearGradient
+            id="folderFront"
+            x1="0" y1="0"
+            x2="0" y2="1">
+
+            <stop offset="0%"
+                  stop-color="#e38bb8"/>
+
+            <stop offset="42%"
+                  stop-color="#d764a1"/>
+
+            <stop offset="100%"
+                  stop-color="#b82d75"/>
+
+        </linearGradient>
+
+        <linearGradient
+            id="folderPaper"
+            x1="0" y1="0"
+            x2="0" y2="1">
+
+            <stop offset="0%"
+                  stop-color="#f2b0d2"/>
+
+            <stop offset="100%"
+                  stop-color="#e18cb7"/>
+
+        </linearGradient>
+
+        <symbol id="vintageFolder"
+                viewBox="0 0 120 92">
+
+            <path
+
+                d="M8 18
+                   Q8 10 16 10
+                   H41
+                   L50 20
+                   H105
+                   Q113 20 113 28
+                   V82
+                   H8 Z"
+
+                fill="url(#folderBack)"
+
+                stroke="#c9528d"
+
+                stroke-width=".7"
+
+            />
+
+            <rect
+
+                x="22"
+                y="18"
+
+                width="73"
+                height="48"
+
+                rx="3"
+
+                fill="url(#folderPaper)"
+
+            />
+
+            <rect
+
+                x="28"
+                y="25"
+
+                width="74"
+                height="45"
+
+                rx="3"
+
+                fill="#d679a8"
+
+            />
+
+            <path
+
+                d="M6 39
+                   Q5 33 13 33
+                   H108
+                   Q116 33 115 40
+                   L107 84
+                   H14 Z"
+
+                fill="url(#folderFront)"
+
+                stroke="#ed96be"
+
+                stroke-width=".7"
+
+            />
+
+            <path
+
+                d="M12 35 H108"
+
+                fill="none"
+
+                stroke="#fff"
+
+                stroke-opacity=".32"
+
+                stroke-width="1.2"
+
+            />
+
+        </symbol>
+
+    </defs>
+
+</svg>
+
+<main class="phone" id="phone">
+
+    <!-- PERSONAL INTRODUCTION -->
+
+    <section class="intro-screen"
+             id="introScreen">
+
+        <!-- CONTACT HEADER -->
+
+        <header class="chat-header">
+
+            <div class="chat-avatar"
+                 aria-hidden="true">
+
+                <svg viewBox="0 0 100 100">
+
+                    <circle
+
+                        cx="50"
+                        cy="36"
+
+                        r="18"
+
+                        fill="#ffffff"
+
+                    />
+
+                    <ellipse
+
+                        cx="50"
+                        cy="94"
+
+                        rx="39"
+                        ry="28"
+
+                        fill="#ffffff"
+
+                    />
+
+                </svg>
+
+            </div>
+
+            <div class="chat-title">
+
+                UNDERGARMENTS
+
+            </div>
+
+        </header>
+
+        <!-- CONVERSATION -->
+
+        <section
+
+            class="conversation"
+
+            id="conversation"
+
+            aria-live="polite"
+
+            aria-label="Conversation"
+
+        ></section>
+
+        <!-- INVITATION -->
+
+        <div
+
+            class="participate-area"
+
+            id="participateArea"
+
+            inert
+
+        >
+
+            <button
+
+                class="participate-button"
+
+                id="participateButton"
+
+            >
+
+                become part of it.
+
+                <svg
+
+                    viewBox="0 0 24 18"
+
+                    fill="none"
+
+                    stroke="currentColor"
+
+                    stroke-width="1.5"
+
+                    stroke-linecap="round"
+
+                    stroke-linejoin="round"
+
+                >
+
+                    <path d="M2 9 H21"/>
+
+                    <path d="M15 3 L21 9 L15 15"/>
+
+                </svg>
+
+            </button>
+
+        </div>
+
+        <!-- MESSAGE INPUT -->
+
+        <div
+
+            class="composer-area"
+
+            id="composerArea"
+
+            inert
+
+        >
+
+            <form
+
+                class="composer"
+
+                id="messageForm"
+
+            >
+
+                <div
+
+                    class="input-wrapper"
+
+                    id="inputWrapper"
+
+                >
+
+                    <input
+
+                        class="message-input"
+
+                        id="messageInput"
+
+                        type="text"
+
+                        autocomplete="given-name"
+
+                        autocapitalize="words"
+
+                        aria-label="Your name"
+
+                        maxlength="40"
+
+                        enterkeyhint="send"
+
+                        disabled
+
+                    >
+
+                    <span class="idle-cursor"></span>
+
+                </div>
+
+                <button
+
+                    class="send-button"
+
+                    id="sendButton"
+
+                    type="submit"
+
+                    aria-label="Send reply"
+
+                    disabled
+
+                >
+
+                    <svg
+
+                        viewBox="0 0 24 24"
+
+                        fill="none"
+
+                        stroke="#fff7fb"
+
+                        stroke-width="2.6"
+
+                        stroke-linecap="round"
+
+                        stroke-linejoin="round"
+
+                    >
+
+                        <path d="M12 20 V5"/>
+
+                        <path d="M5 12 L12 5 L19 12"/>
+
+                    </svg>
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </section>
+
+    <!-- PERSONALIZED ARCHIVE MENU -->
+
+    <section
+
+        class="menu-screen"
+
+        id="menuScreen"
+
+        aria-hidden="true"
+
+        inert
+
+    >
+
+        <div class="menu-content">
+
+            <h1
+
+                class="menu-welcome"
+
+                id="menuWelcome"
+
+            >
+
+                welcome.
+
+            </h1>
+
+            <div class="folder-grid">
+
+                <!-- PHOTO ARCHIVES -->
+
+                <a
+
+                    class="archive-folder"
+
+                    href="./page2.html"
+
+                >
+
+                    <svg
+
+                        class="folder-icon"
+
+                        viewBox="0 0 120 92"
+
+                        aria-hidden="true"
+
+                    >
+
+                        <use href="#vintageFolder"/>
+
+                    </svg>
+
+                    <span class="folder-label">
+
+                        photo archives
+
+                    </span>
+
+                </a>
+
+                <!-- MESSAGE ARCHIVES -->
+
+                <a
+
+                    class="archive-folder"
+
+                    href="./page3.html"
+
+                >
+
+                    <svg
+
+                        class="folder-icon"
+
+                        viewBox="0 0 120 92"
+
+                        aria-hidden="true"
+
+                    >
+
+                        <use href="#vintageFolder"/>
+
+                    </svg>
+
+                    <span class="folder-label">
+
+                        message archives
+
+                    </span>
+
+                </a>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    <div class="dynamic-island"></div>
+
+    <div class="home-indicator"></div>
+
+</main>
+
+<script>
+
+/* ========================================
+   ELEMENTS AND STATE
+======================================== */
+
+const $ = id => document.getElementById(id);
+
+const phone = $("phone");
+
+const introScreen = $("introScreen");
+
+const menuScreen = $("menuScreen");
+
+const conversation = $("conversation");
+
+const composerArea = $("composerArea");
+
+const messageForm = $("messageForm");
+
+const messageInput = $("messageInput");
+
+const inputWrapper = $("inputWrapper");
+
+const sendButton = $("sendButton");
+
+const participateArea = $("participateArea");
+
+const participateButton = $("participateButton");
+
+const menuWelcome = $("menuWelcome");
+
+const NAME_KEY = "undergarments-mobile-name";
+
+const MENU_KEY = "undergarments-mobile-menu";
+
+const reducedMotion = window.matchMedia(
+
+    "(prefers-reduced-motion: reduce)"
+
+).matches;
+
+let userName = "";
+
+let stage = "name";
+
+let appTyping = false;
+
+let menuOpen = false;
+
+let transitioning = false;
+
+let conversationFinished = false;
+
+
+/* ========================================
+   ORIGINAL APPROVED DESCRIPTION
+======================================== */
+
+const description =
+
+    "UNDERGARMENTS is an evolving archive of intimacy, vulnerability, and human experience. Through photographs and messages, it explores what we conceal, what we feel, and what we choose to reveal. You are invited to leave a fragment of your own.";
+
+
+/* ========================================
+   INSTALLED APP DETECTION
+======================================== */
+
+if (
+
+    window.matchMedia(
+
+        "(display-mode: standalone)"
+
+    ).matches ||
+
+    window.navigator.standalone === true
+
+) {
+
+    document.documentElement.classList.add(
+
+        "installed"
+
+    );
+
+}
+
+
+/* ========================================
+   HELPERS
+======================================== */
+
+function delay(ms) {
+
+    return new Promise(resolve => {
+
+        setTimeout(
+
+            resolve,
+
+            reducedMotion
+
+                ? Math.min(ms,100)
+
+                : ms
+
+        );
+
+    });
+
+}
+
+function nextFrame() {
+
+    return new Promise(resolve => {
+
+        requestAnimationFrame(() => {
+
+            requestAnimationFrame(resolve);
+
+        });
+
+    });
+
+}
+
+function scrollToBottom(smooth = true) {
+
+    conversation.scrollTo({
+
+        top: conversation.scrollHeight,
+
+        behavior:
+
+            smooth && !reducedMotion
+
+                ? "smooth"
+
+                : "auto"
+
+    });
+
+}
+
+
+/* ========================================
+   BLINKING USER CURSOR
+======================================== */
+
+function updateComposer() {
+
+    const canReply =
+
+        !appTyping &&
+
+        !menuOpen &&
+
+        !transitioning &&
+
+        !conversationFinished &&
+
+        !composerArea.hidden;
+
+    messageInput.disabled = !canReply;
+
+    sendButton.disabled =
+
+        !canReply ||
+
+        !messageInput.value.trim();
+
+    inputWrapper.classList.toggle(
+
+        "awaiting",
+
+        canReply
+
+    );
+
+    inputWrapper.classList.toggle(
+
+        "has-text",
+
+        messageInput.value.length > 0
+
+    );
+
+}
+
+function revealComposer() {
+
+    if (conversationFinished) return;
+
+    composerArea.hidden = false;
+
+    composerArea.inert = false;
+
+    composerArea.classList.remove(
+
+        "disappearing"
+
+    );
+
+    composerArea.classList.add(
+
+        "visible"
+
+    );
+
+    updateComposer();
+
+}
+
+messageInput.addEventListener(
+
+    "input",
+
+    updateComposer
+
+);
+
+
+/* ========================================
+   HIDE COMPOSER AFTER FINAL MESSAGE
+======================================== */
+
+async function hideComposer() {
+
+    conversationFinished = true;
+
+    messageInput.blur();
+
+    messageInput.value = "";
+
+    messageInput.disabled = true;
+
+    sendButton.disabled = true;
+
+    inputWrapper.classList.remove(
+
+        "awaiting",
+
+        "has-text"
+
+    );
+
+    composerArea.inert = true;
+
+    composerArea.classList.add(
+
+        "disappearing"
+
+    );
+
+    /*
+       Wait for typing area and send arrow
+       to fade completely.
+    */
+
+    await delay(400);
+
+    composerArea.classList.remove(
+
+        "visible",
+
+        "disappearing"
+
+    );
+
+    /*
+       Completely remove the typing area
+       from the screen.
+    */
+
+    composerArea.hidden = true;
+
+    await nextFrame();
+
+    scrollToBottom(false);
+
+}
+
+
+/* ========================================
+   CREATE MESSAGE
+======================================== */
+
+async function addMessage(
+
+    text,
+
+    direction = "incoming",
+
+    extraClass = ""
+
+) {
+
+    const row = document.createElement("div");
+
+    row.className =
+
+        "message-row " +
+
+        direction +
+
+        (extraClass ? " " + extraClass : "");
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "message-bubble";
+
+    bubble.textContent = text;
+
+    row.appendChild(bubble);
+
+    conversation.appendChild(row);
+
+    await nextFrame();
+
+    row.classList.add("visible");
+
+    scrollToBottom();
+
+    return row;
+
+}
+
+
+/* ========================================
+   APP TYPING ANIMATION
+======================================== */
+
+async function showTyping(duration = 850) {
+
+    appTyping = true;
+
+    updateComposer();
+
+    const row = document.createElement("div");
+
+    row.className = "message-row incoming";
+
+    const bubble = document.createElement("div");
+
+    bubble.className = "typing-bubble";
+
+    bubble.setAttribute(
+
+        "aria-label",
+
+        "Typing"
+
+    );
+
+    for (let i = 0; i < 3; i++) {
+
+        const dot = document.createElement("span");
+
+        dot.className = "typing-dot";
+
+        bubble.appendChild(dot);
+
+    }
+
+    row.appendChild(bubble);
+
+    conversation.appendChild(row);
+
+    await nextFrame();
+
+    row.classList.add("visible");
+
+    scrollToBottom();
+
+    await delay(duration);
+
+    row.remove();
+
+}
+
+
+/* ========================================
+   RECEIVE MESSAGE
+
+   CURSOR BLINKS AFTER EACH APP MESSAGE
+   EXCEPT THE FINAL DESCRIPTION
+======================================== */
+
+async function receiveMessage(
+
+    text,
+
+    duration = 850,
+
+    extraClass = "",
+
+    finalMessage = false
+
+) {
+
+    await showTyping(duration);
+
+    await addMessage(
+
+        text,
+
+        "incoming",
+
+        extraClass
+
+    );
+
+    appTyping = false;
+
+    if (finalMessage) {
+
+        conversationFinished = true;
+
+        updateComposer();
+
+    } else {
+
+        revealComposer();
+
+    }
+
+}
+
+
+/* ========================================
+   FIRST ENTRANCE
+======================================== */
+
+async function startConversation() {
+
+    stage = "name";
+
+    userName = "";
+
+    conversationFinished = false;
+
+    appTyping = false;
+
+    conversation.replaceChildren();
+
+    messageInput.value = "";
+
+    messageInput.maxLength = 40;
+
+    messageInput.autocomplete = "given-name";
+
+    messageInput.setAttribute(
+
+        "aria-label",
+
+        "Your name"
+
+    );
+
+    participateArea.classList.remove(
+
+        "visible"
+
+    );
+
+    participateArea.inert = true;
+
+    composerArea.hidden = false;
+
+    composerArea.classList.remove(
+
+        "visible",
+
+        "disappearing"
+
+    );
+
+    composerArea.inert = true;
+
+    await nextFrame();
+
+    introScreen.classList.add(
+
+        "ready"
+
+    );
+
+    await delay(350);
+
+    await receiveMessage(
+
+        "your name?",
+
+        750
+
+    );
+
+}
+
+
+/* ========================================
+   LOCAL PERSONALIZATION
+======================================== */
+
+function saveName(name) {
+
+    try {
+
+        localStorage.setItem(
+
+            NAME_KEY,
+
+            name
+
+        );
+
+    } catch(error) {
+
+        console.warn(
+
+            "Could not save name locally.",
+
+            error
+
+        );
+
+    }
+
+}
+
+function saveMenuState(open) {
+
+    try {
+
+        if (open) {
+
+            sessionStorage.setItem(
+
+                MENU_KEY,
+
+                "true"
+
+            );
+
+        } else {
+
+            sessionStorage.removeItem(
+
+                MENU_KEY
+
+            );
+
+        }
+
+    } catch(error) {}
+
+}
+
+
+/* ========================================
+   USER REPLIES
+======================================== */
+
+messageForm.addEventListener(
+
+    "submit",
+
+    async event => {
+
+        event.preventDefault();
+
+        if (
+
+            appTyping ||
+
+            transitioning ||
+
+            menuOpen ||
+
+            conversationFinished ||
+
+            stage !== "name"
+
+        ) return;
+
+        const text = messageInput.value.trim();
+
+        if (!text) return;
+
+        messageInput.value = "";
+
+        messageInput.blur();
+
+        updateComposer();
+
+        if (stage === "name") {
+
+            stage = "welcoming";
+
+            userName = text;
+
+            saveName(userName);
+
+            appTyping = true;
+
+            updateComposer();
+
+            await addMessage(
+
+                userName,
+
+                "outgoing"
+
+            );
+
+            messageInput.maxLength = 300;
+
+            messageInput.autocomplete = "off";
+
+            messageInput.setAttribute(
+
+                "aria-label",
+
+                "Your reply"
+
+            );
+
+            await delay(250);
+
+            await receiveMessage(
+
+                "welcome, " + userName + ".",
+
+                850
+
+            );
+
+            await delay(1000);
+
+            stage = "explaining";
+
+            /*
+               FINAL UNDERGARMENTS MESSAGE
+            */
+
+            await receiveMessage(
+
+                description,
+
+                1450,
+
+                "description-row",
+
+                true
+
+            );
+
+            /*
+               Let the final pink message
+               finish appearing.
+            */
+
+            await delay(350);
+
+            /*
+               Fade out the typing area
+               and send arrow together.
+            */
+
+            await hideComposer();
+
+            /*
+               Brief pause before invitation.
+            */
+
+            await delay(400);
+
+            stage = "ready";
+
+            /*
+               Only now reveal
+               "become part of it."
+            */
+
+            participateArea.inert = false;
+
+            participateArea.classList.add(
+
+                "visible"
+
+            );
+
+            await delay(250);
+
+            scrollToBottom();
+
+        }
+
+    }
+
+);
+
+
+/* ========================================
+   BECOME PART OF IT
+
+   TRANSITION TO TWO ARCHIVE FOLDERS
+======================================== */
+
+async function openMenu() {
+
+    if (
+
+        transitioning ||
+
+        menuOpen ||
+
+        stage !== "ready"
+
+    ) return;
+
+    transitioning = true;
+
+    messageInput.blur();
+
+    updateComposer();
+
+    menuWelcome.textContent =
+
+        userName
+
+            ? "welcome, " + userName + "."
+
+            : "welcome.";
+
+    introScreen.classList.add(
+
+        "leaving"
+
+    );
+
+    introScreen.inert = true;
+
+    await delay(550);
+
+    introScreen.style.visibility = "hidden";
+
+    introScreen.setAttribute(
+
+        "aria-hidden",
+
+        "true"
+
+    );
+
+    menuScreen.inert = false;
+
+    menuScreen.setAttribute(
+
+        "aria-hidden",
+
+        "false"
+
+    );
+
+    await nextFrame();
+
+    menuScreen.classList.add(
+
+        "visible"
+
+    );
+
+    menuOpen = true;
+
+    saveMenuState(true);
+
+    transitioning = false;
+
+}
+
+participateButton.addEventListener(
+
+    "click",
+
+    openMenu
+
+);
+
+
+/* ========================================
+   FOLDER NAVIGATION
+
+   PHOTO ARCHIVES: PAGE2
+   MESSAGE ARCHIVES: PAGE4
+======================================== */
+
+document.querySelectorAll(
+
+    ".archive-folder"
+
+).forEach(folder => {
+
+    folder.addEventListener(
+
+        "click",
+
+        async event => {
+
+            if (
+
+                event.metaKey ||
+
+                event.ctrlKey ||
+
+                event.shiftKey ||
+
+                event.altKey
+
+            ) return;
+
+            event.preventDefault();
+
+            if (transitioning) return;
+
+            transitioning = true;
+
+            saveMenuState(true);
+
+            const destination =
+
+                folder.getAttribute("href");
+
+            menuScreen.classList.add(
+
+                "leaving"
+
+            );
+
+            await delay(450);
+
+            window.location.href = destination;
+
+        }
+
+    );
+
+});
+
+
+/* ========================================
+   RESTORE ARCHIVE MENU
+======================================== */
+
+function restoreMenu() {
+
+    try {
+
+        userName =
+
+            localStorage.getItem(NAME_KEY) || "";
+
+    } catch(error) {
+
+        userName = "";
+
+    }
+
+    if (!userName) return false;
+
+    stage = "ready";
+
+    conversationFinished = true;
+
+    composerArea.hidden = true;
+
+    composerArea.inert = true;
+
+    introScreen.classList.add(
+
+        "ready",
+
+        "leaving"
+
+    );
+
+    introScreen.style.visibility = "hidden";
+
+    introScreen.inert = true;
+
+    introScreen.setAttribute(
+
+        "aria-hidden",
+
+        "true"
+
+    );
+
+    menuWelcome.textContent =
+
+        "welcome, " + userName + ".";
+
+    menuScreen.classList.add(
+
+        "visible"
+
+    );
+
+    menuScreen.classList.remove(
+
+        "leaving"
+
+    );
+
+    menuScreen.inert = false;
+
+    menuScreen.setAttribute(
+
+        "aria-hidden",
+
+        "false"
+
+    );
+
+    menuOpen = true;
+
+    transitioning = false;
+
+    updateComposer();
+
+    return true;
+
+}
+
+
+/* ========================================
+   MOBILE KEYBOARD
+======================================== */
+
+if (window.visualViewport) {
+
+    function adjustForKeyboard() {
+
+        const viewport = window.visualViewport;
+
+        const keyboardOpen =
+
+            !menuOpen &&
+
+            window.innerWidth < 600 &&
+
+            window.innerHeight -
+
+            viewport.height > 130;
+
+        phone.classList.toggle(
+
+            "keyboard-open",
+
+            keyboardOpen
+
+        );
+
+        if (keyboardOpen) {
+
+            phone.style.height =
+
+                viewport.height + "px";
+
+            scrollToBottom(false);
+
+        } else {
+
+            phone.style.height = "";
+
+        }
+
+    }
+
+    window.visualViewport.addEventListener(
+
+        "resize",
+
+        adjustForKeyboard
+
+    );
+
+}
+
+
+/* ========================================
+   INITIALIZE
+======================================== */
+
+function initialize() {
+
+    let shouldRestoreMenu = false;
+
+    try {
+
+        shouldRestoreMenu =
+
+            sessionStorage.getItem(MENU_KEY) === "true" &&
+
+            new URLSearchParams(
+
+                window.location.search
+
+            ).get("fresh") !== "1";
+
+    } catch(error) {}
+
+    if (
+
+        shouldRestoreMenu &&
+
+        restoreMenu()
+
+    ) {
+
+        return;
+
+    }
+
+    saveMenuState(false);
+
+    startConversation();
+
+}
+
+window.addEventListener("pageshow",event => {
+
+    transitioning = false;
+
+    menuScreen.classList.remove(
+
+        "leaving"
+
+    );
+
+    if (
+
+        event.persisted &&
+
+        menuOpen
+
+    ) {
+
+        updateComposer();
+
+    }
+
+});
+
+initialize();
+
+</script>
+
+</body>
+</html>
